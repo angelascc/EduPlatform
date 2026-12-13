@@ -1,9 +1,10 @@
 import 'dotenv/config';
 import { betterAuth } from 'better-auth';
-import { admin } from 'better-auth/plugins';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/client';
+import { admin as adminPlugin } from 'better-auth/plugins';
+import { ac, userRole, adminRole } from "./permissions"
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
@@ -14,9 +15,19 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: false,
   },
   plugins: [
-    admin(),
+    adminPlugin({
+      ac,
+      roles: {
+        USER: userRole,
+        ADMIN: adminRole,
+      },
+      defaultRole: 'USER'
+    }),
   ],
-  trustedOrigins: ['http://localhost:3000', 'http://localhost:3001'],
+  trustedOrigins: [
+    process.env.FRONTEND_URL || 'http://localhost:3000',
+  ],
 });
