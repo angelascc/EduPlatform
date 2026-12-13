@@ -29,6 +29,13 @@ model User {
   banReason  String?
   banExpires DateTime?
 
+  coursesCreated Course[]
+  purchases      Purchase[]
+  subscriptions  Subscription[]
+  lessonProgress LessonProgress[]
+  reviews        Review[]
+  certificates   Certificate[]
+
   @@unique([email])
   @@map("user")
 }
@@ -81,4 +88,352 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+// ==========================================
+// 1. CATEGORIES
+// ==========================================
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  courses CourseCategory[]
+
+  @@map("categories")
+}
+
+// ==========================================
+// 2. COURSES
+// ==========================================
+
+model Course {
+  id          Int     @id @default(autoincrement())
+  createdBy   String
+  title       String
+  slug        String  @unique
+  description String  @db.Text
+  price       Decimal @db.Decimal(10, 2)
+  status      String  @default("DRAFT")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  creator User @relation(fields: [createdBy], references: [id], onDelete: Restrict)
+
+  categories      CourseCategory[]
+  modules         Module[]
+  purchaseItems   PurchaseItem[]
+  membershipPlans MembershipCourse[]
+  reviews         Review[]
+  certificates    Certificate[]
+
+  @@index([createdBy])
+  @@index([status])
+  @@map("courses")
+}
+
+// ==========================================
+// 3. COURSE CATEGORIES
+// ==========================================
+
+model CourseCategory {
+  courseId   Int
+  categoryId Int
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, categoryId])
+  @@index([categoryId])
+  @@map("course_categories")
+}
+
+// ==========================================
+// 4. MODULES
+// ==========================================
+
+model Module {
+  id       Int    @id @default(autoincrement())
+  courseId Int
+  title    String
+  position Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@unique([courseId, position])
+  @@index([courseId])
+  @@map("modules")
+}
+
+// ==========================================
+// 5. LESSONS
+// ==========================================
+
+model Lesson {
+  id          Int     @id @default(autoincrement())
+  moduleId    Int
+  title       String
+  description String? @db.Text
+  position    Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  module    Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  resources LessonResource[]
+  progress  LessonProgress[]
+
+  @@unique([moduleId, position])
+  @@index([moduleId])
+  @@map("lessons")
+}
+
+// ==========================================
+// 6. LESSON RESOURCES
+// ==========================================
+
+model LessonResource {
+  id           Int     @id @default(autoincrement())
+  lessonId     Int
+  name         String
+  url          String
+  type         String
+  downloadable Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+  @@map("lesson_resources")
+}
+
+// ==========================================
+// 7. MEMBERSHIP PLANS
+// ==========================================
+
+model MembershipPlan {
+  id           Int     @id @default(autoincrement())
+  name         String
+  description  String? @db.Text
+  price        Decimal @db.Decimal(10, 2)
+  durationDays Int
+  status       String  @default("ACTIVE")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  courses       MembershipCourse[]
+  purchaseItems PurchaseItem[]
+
+  @@index([status])
+  @@map("membership_plans")
+}
+
+// ==========================================
+// 8. MEMBERSHIP COURSES
+// ==========================================
+
+model MembershipCourse {
+  membershipId Int
+  courseId     Int
+
+  membership MembershipPlan @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([membershipId, courseId])
+  @@index([courseId])
+  @@map("membership_courses")
+}
+
+// ==========================================
+// 9. PURCHASES
+// ==========================================
+
+model Purchase {
+  id       Int     @id @default(autoincrement())
+  userId   String
+  total    Decimal @db.Decimal(10, 2)
+  currency String  @default("PEN")
+  status   String  @default("PENDING")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items    PurchaseItem[]
+  payments Payment[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("purchases")
+}
+
+// ==========================================
+// 10. PURCHASE ITEMS
+// ==========================================
+
+model PurchaseItem {
+  id               Int     @id @default(autoincrement())
+  purchaseId       Int
+  courseId         Int?
+  membershipPlanId Int?
+  unitPrice        Decimal @db.Decimal(10, 2)
+
+  createdAt DateTime @default(now())
+
+  purchase Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+
+  course Course? @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  membershipPlan MembershipPlan? @relation(fields: [membershipPlanId], references: [id], onDelete: Restrict)
+
+  subscription Subscription?
+
+  @@index([purchaseId])
+  @@index([courseId])
+  @@index([membershipPlanId])
+  @@map("purchase_items")
+}
+
+// ==========================================
+// 11. PAYMENTS
+// ==========================================
+
+model Payment {
+  id                   Int       @id @default(autoincrement())
+  purchaseId           Int
+  transactionReference String?   @unique
+  provider             String
+  amount               Decimal   @db.Decimal(10, 2)
+  status               String    @default("PENDING")
+  paidAt               DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchase Purchase         @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  receipts PaymentReceipt[]
+
+  @@index([purchaseId])
+  @@index([status])
+  @@map("payments")
+}
+
+// ==========================================
+// 12. PAYMENT RECEIPTS
+// ==========================================
+
+model PaymentReceipt {
+  id             Int    @id @default(autoincrement())
+  paymentId      Int
+  documentNumber String
+  documentUrl    String
+
+  createdAt DateTime @default(now())
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+  @@map("payment_receipts")
+}
+
+// ==========================================
+// 13. SUBSCRIPTIONS
+// ==========================================
+
+model Subscription {
+  id             Int      @id @default(autoincrement())
+  userId         String
+  purchaseItemId Int      @unique
+  startDate      DateTime
+  endDate        DateTime
+  autoRenew      Boolean  @default(false)
+  status         String   @default("ACTIVE")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  purchaseItem PurchaseItem @relation(fields: [purchaseItemId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([status, endDate])
+  @@map("subscriptions")
+}
+
+// ==========================================
+// 14. LESSON PROGRESS
+// ==========================================
+
+model LessonProgress {
+  id          Int       @id @default(autoincrement())
+  userId      String
+  lessonId    Int
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([lessonId])
+  @@map("lesson_progress")
+}
+
+// ==========================================
+// 15. REVIEWS
+// ==========================================
+
+model Review {
+  id       Int     @id @default(autoincrement())
+  userId   String
+  courseId Int
+  rating   Int
+  comment  String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+  @@map("reviews")
+}
+
+// ==========================================
+// 16. CERTIFICATES
+// ==========================================
+
+model Certificate {
+  id              Int      @id @default(autoincrement())
+  userId          String
+  courseId        Int
+  certificateCode String   @unique
+  issuedAt        DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+  @@map("certificates")
 }
