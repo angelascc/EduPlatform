@@ -9,7 +9,7 @@ const statement = {
 export const ac = createAccessControl(statement);
 
 export const userRole = ac.newRole({});
-
+export const teacherRole = ac.newRole({});
 export const adminRole = ac.newRole({
   ...adminAc.statements,
 });

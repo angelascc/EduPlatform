@@ -44,7 +44,7 @@ export type PaymentMinAggregateOutputType = {
   transactionReference: string | null
   provider: string | null
   amount: runtime.Decimal | null
-  status: string | null
+  status: $Enums.PaymentStatus | null
   paidAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -56,7 +56,7 @@ export type PaymentMaxAggregateOutputType = {
   transactionReference: string | null
   provider: string | null
   amount: runtime.Decimal | null
-  status: string | null
+  status: $Enums.PaymentStatus | null
   paidAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -217,7 +217,7 @@ export type PaymentGroupByOutputType = {
   transactionReference: string | null
   provider: string
   amount: runtime.Decimal
-  status: string
+  status: $Enums.PaymentStatus
   paidAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -252,7 +252,7 @@ export type PaymentWhereInput = {
   transactionReference?: Prisma.StringNullableFilter<"Payment"> | string | null
   provider?: Prisma.StringFilter<"Payment"> | string
   amount?: Prisma.DecimalFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFilter<"Payment"> | string
+  status?: Prisma.EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
@@ -283,7 +283,7 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   purchaseId?: Prisma.IntFilter<"Payment"> | number
   provider?: Prisma.StringFilter<"Payment"> | string
   amount?: Prisma.DecimalFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFilter<"Payment"> | string
+  status?: Prisma.EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
@@ -317,7 +317,7 @@ export type PaymentScalarWhereWithAggregatesInput = {
   transactionReference?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   provider?: Prisma.StringWithAggregatesFilter<"Payment"> | string
   amount?: Prisma.DecimalWithAggregatesFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringWithAggregatesFilter<"Payment"> | string
+  status?: Prisma.EnumPaymentStatusWithAggregatesFilter<"Payment"> | $Enums.PaymentStatus
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Payment"> | Date | string
@@ -327,7 +327,7 @@ export type PaymentCreateInput = {
   transactionReference?: string | null
   provider: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.PaymentStatus
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -341,7 +341,7 @@ export type PaymentUncheckedCreateInput = {
   transactionReference?: string | null
   provider: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.PaymentStatus
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -352,7 +352,7 @@ export type PaymentUpdateInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -366,7 +366,7 @@ export type PaymentUncheckedUpdateInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -379,7 +379,7 @@ export type PaymentCreateManyInput = {
   transactionReference?: string | null
   provider: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.PaymentStatus
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -389,7 +389,7 @@ export type PaymentUpdateManyMutationInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -401,7 +401,7 @@ export type PaymentUncheckedUpdateManyInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -512,6 +512,10 @@ export type PaymentUncheckedUpdateManyWithoutPurchaseNestedInput = {
   deleteMany?: Prisma.PaymentScalarWhereInput | Prisma.PaymentScalarWhereInput[]
 }
 
+export type EnumPaymentStatusFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentStatus
+}
+
 export type PaymentCreateNestedOneWithoutReceiptsInput = {
   create?: Prisma.XOR<Prisma.PaymentCreateWithoutReceiptsInput, Prisma.PaymentUncheckedCreateWithoutReceiptsInput>
   connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutReceiptsInput
@@ -530,7 +534,7 @@ export type PaymentCreateWithoutPurchaseInput = {
   transactionReference?: string | null
   provider: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.PaymentStatus
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -542,7 +546,7 @@ export type PaymentUncheckedCreateWithoutPurchaseInput = {
   transactionReference?: string | null
   provider: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.PaymentStatus
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -584,7 +588,7 @@ export type PaymentScalarWhereInput = {
   transactionReference?: Prisma.StringNullableFilter<"Payment"> | string | null
   provider?: Prisma.StringFilter<"Payment"> | string
   amount?: Prisma.DecimalFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFilter<"Payment"> | string
+  status?: Prisma.EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Payment"> | Date | string
@@ -594,7 +598,7 @@ export type PaymentCreateWithoutReceiptsInput = {
   transactionReference?: string | null
   provider: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.PaymentStatus
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -607,7 +611,7 @@ export type PaymentUncheckedCreateWithoutReceiptsInput = {
   transactionReference?: string | null
   provider: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.PaymentStatus
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -633,7 +637,7 @@ export type PaymentUpdateWithoutReceiptsInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -646,7 +650,7 @@ export type PaymentUncheckedUpdateWithoutReceiptsInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -657,7 +661,7 @@ export type PaymentCreateManyPurchaseInput = {
   transactionReference?: string | null
   provider: string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.PaymentStatus
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -667,7 +671,7 @@ export type PaymentUpdateWithoutPurchaseInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -679,7 +683,7 @@ export type PaymentUncheckedUpdateWithoutPurchaseInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -691,7 +695,7 @@ export type PaymentUncheckedUpdateManyWithoutPurchaseInput = {
   transactionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -806,7 +810,7 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     transactionReference: string | null
     provider: string
     amount: runtime.Decimal
-    status: string
+    status: $Enums.PaymentStatus
     paidAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -1240,7 +1244,7 @@ export interface PaymentFieldRefs {
   readonly transactionReference: Prisma.FieldRef<"Payment", 'String'>
   readonly provider: Prisma.FieldRef<"Payment", 'String'>
   readonly amount: Prisma.FieldRef<"Payment", 'Decimal'>
-  readonly status: Prisma.FieldRef<"Payment", 'String'>
+  readonly status: Prisma.FieldRef<"Payment", 'PaymentStatus'>
   readonly paidAt: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Payment", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Payment", 'DateTime'>

@@ -43,7 +43,7 @@ export type SubscriptionMinAggregateOutputType = {
   startDate: Date | null
   endDate: Date | null
   autoRenew: boolean | null
-  status: string | null
+  status: $Enums.SubscriptionStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -55,7 +55,7 @@ export type SubscriptionMaxAggregateOutputType = {
   startDate: Date | null
   endDate: Date | null
   autoRenew: boolean | null
-  status: string | null
+  status: $Enums.SubscriptionStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -214,7 +214,7 @@ export type SubscriptionGroupByOutputType = {
   startDate: Date
   endDate: Date
   autoRenew: boolean
-  status: string
+  status: $Enums.SubscriptionStatus
   createdAt: Date
   updatedAt: Date
   _count: SubscriptionCountAggregateOutputType | null
@@ -249,7 +249,7 @@ export type SubscriptionWhereInput = {
   startDate?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   autoRenew?: Prisma.BoolFilter<"Subscription"> | boolean
-  status?: Prisma.StringFilter<"Subscription"> | string
+  status?: Prisma.EnumSubscriptionStatusFilter<"Subscription"> | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -280,7 +280,7 @@ export type SubscriptionWhereUniqueInput = Prisma.AtLeast<{
   startDate?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   autoRenew?: Prisma.BoolFilter<"Subscription"> | boolean
-  status?: Prisma.StringFilter<"Subscription"> | string
+  status?: Prisma.EnumSubscriptionStatusFilter<"Subscription"> | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -314,7 +314,7 @@ export type SubscriptionScalarWhereWithAggregatesInput = {
   startDate?: Prisma.DateTimeWithAggregatesFilter<"Subscription"> | Date | string
   endDate?: Prisma.DateTimeWithAggregatesFilter<"Subscription"> | Date | string
   autoRenew?: Prisma.BoolWithAggregatesFilter<"Subscription"> | boolean
-  status?: Prisma.StringWithAggregatesFilter<"Subscription"> | string
+  status?: Prisma.EnumSubscriptionStatusWithAggregatesFilter<"Subscription"> | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Subscription"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Subscription"> | Date | string
 }
@@ -323,7 +323,7 @@ export type SubscriptionCreateInput = {
   startDate: Date | string
   endDate: Date | string
   autoRenew?: boolean
-  status?: string
+  status?: $Enums.SubscriptionStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSubscriptionsInput
@@ -337,7 +337,7 @@ export type SubscriptionUncheckedCreateInput = {
   startDate: Date | string
   endDate: Date | string
   autoRenew?: boolean
-  status?: string
+  status?: $Enums.SubscriptionStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -346,7 +346,7 @@ export type SubscriptionUpdateInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   autoRenew?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSubscriptionsNestedInput
@@ -360,7 +360,7 @@ export type SubscriptionUncheckedUpdateInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   autoRenew?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -372,7 +372,7 @@ export type SubscriptionCreateManyInput = {
   startDate: Date | string
   endDate: Date | string
   autoRenew?: boolean
-  status?: string
+  status?: $Enums.SubscriptionStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -381,7 +381,7 @@ export type SubscriptionUpdateManyMutationInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   autoRenew?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -393,7 +393,7 @@ export type SubscriptionUncheckedUpdateManyInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   autoRenew?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -533,11 +533,15 @@ export type SubscriptionUncheckedUpdateOneWithoutPurchaseItemNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SubscriptionUpdateToOneWithWhereWithoutPurchaseItemInput, Prisma.SubscriptionUpdateWithoutPurchaseItemInput>, Prisma.SubscriptionUncheckedUpdateWithoutPurchaseItemInput>
 }
 
+export type EnumSubscriptionStatusFieldUpdateOperationsInput = {
+  set?: $Enums.SubscriptionStatus
+}
+
 export type SubscriptionCreateWithoutUserInput = {
   startDate: Date | string
   endDate: Date | string
   autoRenew?: boolean
-  status?: string
+  status?: $Enums.SubscriptionStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   purchaseItem: Prisma.PurchaseItemCreateNestedOneWithoutSubscriptionInput
@@ -549,7 +553,7 @@ export type SubscriptionUncheckedCreateWithoutUserInput = {
   startDate: Date | string
   endDate: Date | string
   autoRenew?: boolean
-  status?: string
+  status?: $Enums.SubscriptionStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -590,7 +594,7 @@ export type SubscriptionScalarWhereInput = {
   startDate?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   autoRenew?: Prisma.BoolFilter<"Subscription"> | boolean
-  status?: Prisma.StringFilter<"Subscription"> | string
+  status?: Prisma.EnumSubscriptionStatusFilter<"Subscription"> | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Subscription"> | Date | string
 }
@@ -599,7 +603,7 @@ export type SubscriptionCreateWithoutPurchaseItemInput = {
   startDate: Date | string
   endDate: Date | string
   autoRenew?: boolean
-  status?: string
+  status?: $Enums.SubscriptionStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSubscriptionsInput
@@ -611,7 +615,7 @@ export type SubscriptionUncheckedCreateWithoutPurchaseItemInput = {
   startDate: Date | string
   endDate: Date | string
   autoRenew?: boolean
-  status?: string
+  status?: $Enums.SubscriptionStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -636,7 +640,7 @@ export type SubscriptionUpdateWithoutPurchaseItemInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   autoRenew?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSubscriptionsNestedInput
@@ -648,7 +652,7 @@ export type SubscriptionUncheckedUpdateWithoutPurchaseItemInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   autoRenew?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -659,7 +663,7 @@ export type SubscriptionCreateManyUserInput = {
   startDate: Date | string
   endDate: Date | string
   autoRenew?: boolean
-  status?: string
+  status?: $Enums.SubscriptionStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -668,7 +672,7 @@ export type SubscriptionUpdateWithoutUserInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   autoRenew?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   purchaseItem?: Prisma.PurchaseItemUpdateOneRequiredWithoutSubscriptionNestedInput
@@ -680,7 +684,7 @@ export type SubscriptionUncheckedUpdateWithoutUserInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   autoRenew?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -691,7 +695,7 @@ export type SubscriptionUncheckedUpdateManyWithoutUserInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   autoRenew?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -779,7 +783,7 @@ export type $SubscriptionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     startDate: Date
     endDate: Date
     autoRenew: boolean
-    status: string
+    status: $Enums.SubscriptionStatus
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["subscription"]>
@@ -1213,7 +1217,7 @@ export interface SubscriptionFieldRefs {
   readonly startDate: Prisma.FieldRef<"Subscription", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"Subscription", 'DateTime'>
   readonly autoRenew: Prisma.FieldRef<"Subscription", 'Boolean'>
-  readonly status: Prisma.FieldRef<"Subscription", 'String'>
+  readonly status: Prisma.FieldRef<"Subscription", 'SubscriptionStatus'>
   readonly createdAt: Prisma.FieldRef<"Subscription", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Subscription", 'DateTime'>
 }

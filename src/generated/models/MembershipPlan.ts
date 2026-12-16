@@ -44,7 +44,7 @@ export type MembershipPlanMinAggregateOutputType = {
   description: string | null
   price: runtime.Decimal | null
   durationDays: number | null
-  status: string | null
+  status: $Enums.MembershipPlanStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -55,7 +55,7 @@ export type MembershipPlanMaxAggregateOutputType = {
   description: string | null
   price: runtime.Decimal | null
   durationDays: number | null
-  status: string | null
+  status: $Enums.MembershipPlanStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -211,7 +211,7 @@ export type MembershipPlanGroupByOutputType = {
   description: string | null
   price: runtime.Decimal
   durationDays: number
-  status: string
+  status: $Enums.MembershipPlanStatus
   createdAt: Date
   updatedAt: Date
   _count: MembershipPlanCountAggregateOutputType | null
@@ -245,7 +245,7 @@ export type MembershipPlanWhereInput = {
   description?: Prisma.StringNullableFilter<"MembershipPlan"> | string | null
   price?: Prisma.DecimalFilter<"MembershipPlan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays?: Prisma.IntFilter<"MembershipPlan"> | number
-  status?: Prisma.StringFilter<"MembershipPlan"> | string
+  status?: Prisma.EnumMembershipPlanStatusFilter<"MembershipPlan"> | $Enums.MembershipPlanStatus
   createdAt?: Prisma.DateTimeFilter<"MembershipPlan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MembershipPlan"> | Date | string
   courses?: Prisma.MembershipCourseListRelationFilter
@@ -274,7 +274,7 @@ export type MembershipPlanWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"MembershipPlan"> | string | null
   price?: Prisma.DecimalFilter<"MembershipPlan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays?: Prisma.IntFilter<"MembershipPlan"> | number
-  status?: Prisma.StringFilter<"MembershipPlan"> | string
+  status?: Prisma.EnumMembershipPlanStatusFilter<"MembershipPlan"> | $Enums.MembershipPlanStatus
   createdAt?: Prisma.DateTimeFilter<"MembershipPlan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"MembershipPlan"> | Date | string
   courses?: Prisma.MembershipCourseListRelationFilter
@@ -306,7 +306,7 @@ export type MembershipPlanScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"MembershipPlan"> | string | null
   price?: Prisma.DecimalWithAggregatesFilter<"MembershipPlan"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays?: Prisma.IntWithAggregatesFilter<"MembershipPlan"> | number
-  status?: Prisma.StringWithAggregatesFilter<"MembershipPlan"> | string
+  status?: Prisma.EnumMembershipPlanStatusWithAggregatesFilter<"MembershipPlan"> | $Enums.MembershipPlanStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"MembershipPlan"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"MembershipPlan"> | Date | string
 }
@@ -316,7 +316,7 @@ export type MembershipPlanCreateInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays: number
-  status?: string
+  status?: $Enums.MembershipPlanStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   courses?: Prisma.MembershipCourseCreateNestedManyWithoutMembershipInput
@@ -329,7 +329,7 @@ export type MembershipPlanUncheckedCreateInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays: number
-  status?: string
+  status?: $Enums.MembershipPlanStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   courses?: Prisma.MembershipCourseUncheckedCreateNestedManyWithoutMembershipInput
@@ -341,7 +341,7 @@ export type MembershipPlanUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays?: Prisma.IntFieldUpdateOperationsInput | number
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumMembershipPlanStatusFieldUpdateOperationsInput | $Enums.MembershipPlanStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courses?: Prisma.MembershipCourseUpdateManyWithoutMembershipNestedInput
@@ -354,7 +354,7 @@ export type MembershipPlanUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays?: Prisma.IntFieldUpdateOperationsInput | number
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumMembershipPlanStatusFieldUpdateOperationsInput | $Enums.MembershipPlanStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courses?: Prisma.MembershipCourseUncheckedUpdateManyWithoutMembershipNestedInput
@@ -367,7 +367,7 @@ export type MembershipPlanCreateManyInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays: number
-  status?: string
+  status?: $Enums.MembershipPlanStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -377,7 +377,7 @@ export type MembershipPlanUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays?: Prisma.IntFieldUpdateOperationsInput | number
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumMembershipPlanStatusFieldUpdateOperationsInput | $Enums.MembershipPlanStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -388,7 +388,7 @@ export type MembershipPlanUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays?: Prisma.IntFieldUpdateOperationsInput | number
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumMembershipPlanStatusFieldUpdateOperationsInput | $Enums.MembershipPlanStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -448,6 +448,10 @@ export type MembershipPlanNullableScalarRelationFilter = {
   isNot?: Prisma.MembershipPlanWhereInput | null
 }
 
+export type EnumMembershipPlanStatusFieldUpdateOperationsInput = {
+  set?: $Enums.MembershipPlanStatus
+}
+
 export type MembershipPlanCreateNestedOneWithoutCoursesInput = {
   create?: Prisma.XOR<Prisma.MembershipPlanCreateWithoutCoursesInput, Prisma.MembershipPlanUncheckedCreateWithoutCoursesInput>
   connectOrCreate?: Prisma.MembershipPlanCreateOrConnectWithoutCoursesInput
@@ -483,7 +487,7 @@ export type MembershipPlanCreateWithoutCoursesInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays: number
-  status?: string
+  status?: $Enums.MembershipPlanStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   purchaseItems?: Prisma.PurchaseItemCreateNestedManyWithoutMembershipPlanInput
@@ -495,7 +499,7 @@ export type MembershipPlanUncheckedCreateWithoutCoursesInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays: number
-  status?: string
+  status?: $Enums.MembershipPlanStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   purchaseItems?: Prisma.PurchaseItemUncheckedCreateNestedManyWithoutMembershipPlanInput
@@ -522,7 +526,7 @@ export type MembershipPlanUpdateWithoutCoursesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays?: Prisma.IntFieldUpdateOperationsInput | number
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumMembershipPlanStatusFieldUpdateOperationsInput | $Enums.MembershipPlanStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   purchaseItems?: Prisma.PurchaseItemUpdateManyWithoutMembershipPlanNestedInput
@@ -534,7 +538,7 @@ export type MembershipPlanUncheckedUpdateWithoutCoursesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays?: Prisma.IntFieldUpdateOperationsInput | number
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumMembershipPlanStatusFieldUpdateOperationsInput | $Enums.MembershipPlanStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   purchaseItems?: Prisma.PurchaseItemUncheckedUpdateManyWithoutMembershipPlanNestedInput
@@ -545,7 +549,7 @@ export type MembershipPlanCreateWithoutPurchaseItemsInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays: number
-  status?: string
+  status?: $Enums.MembershipPlanStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   courses?: Prisma.MembershipCourseCreateNestedManyWithoutMembershipInput
@@ -557,7 +561,7 @@ export type MembershipPlanUncheckedCreateWithoutPurchaseItemsInput = {
   description?: string | null
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays: number
-  status?: string
+  status?: $Enums.MembershipPlanStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   courses?: Prisma.MembershipCourseUncheckedCreateNestedManyWithoutMembershipInput
@@ -584,7 +588,7 @@ export type MembershipPlanUpdateWithoutPurchaseItemsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays?: Prisma.IntFieldUpdateOperationsInput | number
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumMembershipPlanStatusFieldUpdateOperationsInput | $Enums.MembershipPlanStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courses?: Prisma.MembershipCourseUpdateManyWithoutMembershipNestedInput
@@ -596,7 +600,7 @@ export type MembershipPlanUncheckedUpdateWithoutPurchaseItemsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationDays?: Prisma.IntFieldUpdateOperationsInput | number
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumMembershipPlanStatusFieldUpdateOperationsInput | $Enums.MembershipPlanStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courses?: Prisma.MembershipCourseUncheckedUpdateManyWithoutMembershipNestedInput
@@ -710,7 +714,7 @@ export type $MembershipPlanPayload<ExtArgs extends runtime.Types.Extensions.Inte
     description: string | null
     price: runtime.Decimal
     durationDays: number
-    status: string
+    status: $Enums.MembershipPlanStatus
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["membershipPlan"]>
@@ -1143,7 +1147,7 @@ export interface MembershipPlanFieldRefs {
   readonly description: Prisma.FieldRef<"MembershipPlan", 'String'>
   readonly price: Prisma.FieldRef<"MembershipPlan", 'Decimal'>
   readonly durationDays: Prisma.FieldRef<"MembershipPlan", 'Int'>
-  readonly status: Prisma.FieldRef<"MembershipPlan", 'String'>
+  readonly status: Prisma.FieldRef<"MembershipPlan", 'MembershipPlanStatus'>
   readonly createdAt: Prisma.FieldRef<"MembershipPlan", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"MembershipPlan", 'DateTime'>
 }

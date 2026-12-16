@@ -43,7 +43,7 @@ export type CourseMinAggregateOutputType = {
   slug: string | null
   description: string | null
   price: runtime.Decimal | null
-  status: string | null
+  status: $Enums.CourseStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -55,7 +55,7 @@ export type CourseMaxAggregateOutputType = {
   slug: string | null
   description: string | null
   price: runtime.Decimal | null
-  status: string | null
+  status: $Enums.CourseStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -214,7 +214,7 @@ export type CourseGroupByOutputType = {
   slug: string
   description: string
   price: runtime.Decimal
-  status: string
+  status: $Enums.CourseStatus
   createdAt: Date
   updatedAt: Date
   _count: CourseCountAggregateOutputType | null
@@ -249,7 +249,7 @@ export type CourseWhereInput = {
   slug?: Prisma.StringFilter<"Course"> | string
   description?: Prisma.StringFilter<"Course"> | string
   price?: Prisma.DecimalFilter<"Course"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFilter<"Course"> | string
+  status?: Prisma.EnumCourseStatusFilter<"Course"> | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFilter<"Course"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Course"> | Date | string
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -290,7 +290,7 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"Course"> | string
   description?: Prisma.StringFilter<"Course"> | string
   price?: Prisma.DecimalFilter<"Course"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFilter<"Course"> | string
+  status?: Prisma.EnumCourseStatusFilter<"Course"> | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFilter<"Course"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Course"> | Date | string
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -329,7 +329,7 @@ export type CourseScalarWhereWithAggregatesInput = {
   slug?: Prisma.StringWithAggregatesFilter<"Course"> | string
   description?: Prisma.StringWithAggregatesFilter<"Course"> | string
   price?: Prisma.DecimalWithAggregatesFilter<"Course"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringWithAggregatesFilter<"Course"> | string
+  status?: Prisma.EnumCourseStatusWithAggregatesFilter<"Course"> | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Course"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Course"> | Date | string
 }
@@ -339,7 +339,7 @@ export type CourseCreateInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
@@ -358,7 +358,7 @@ export type CourseUncheckedCreateInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   categories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
@@ -374,7 +374,7 @@ export type CourseUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
@@ -393,7 +393,7 @@ export type CourseUncheckedUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
@@ -411,7 +411,7 @@ export type CourseCreateManyInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -421,7 +421,7 @@ export type CourseUpdateManyMutationInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -433,7 +433,7 @@ export type CourseUncheckedUpdateManyInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -554,6 +554,10 @@ export type DecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
+export type EnumCourseStatusFieldUpdateOperationsInput = {
+  set?: $Enums.CourseStatus
+}
+
 export type CourseCreateNestedOneWithoutCategoriesInput = {
   create?: Prisma.XOR<Prisma.CourseCreateWithoutCategoriesInput, Prisma.CourseUncheckedCreateWithoutCategoriesInput>
   connectOrCreate?: Prisma.CourseCreateOrConnectWithoutCategoriesInput
@@ -645,7 +649,7 @@ export type CourseCreateWithoutCreatorInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   categories?: Prisma.CourseCategoryCreateNestedManyWithoutCourseInput
@@ -662,7 +666,7 @@ export type CourseUncheckedCreateWithoutCreatorInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   categories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
@@ -709,7 +713,7 @@ export type CourseScalarWhereInput = {
   slug?: Prisma.StringFilter<"Course"> | string
   description?: Prisma.StringFilter<"Course"> | string
   price?: Prisma.DecimalFilter<"Course"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFilter<"Course"> | string
+  status?: Prisma.EnumCourseStatusFilter<"Course"> | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFilter<"Course"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Course"> | Date | string
 }
@@ -719,7 +723,7 @@ export type CourseCreateWithoutCategoriesInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
@@ -737,7 +741,7 @@ export type CourseUncheckedCreateWithoutCategoriesInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   modules?: Prisma.ModuleUncheckedCreateNestedManyWithoutCourseInput
@@ -768,7 +772,7 @@ export type CourseUpdateWithoutCategoriesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
@@ -786,7 +790,7 @@ export type CourseUncheckedUpdateWithoutCategoriesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modules?: Prisma.ModuleUncheckedUpdateManyWithoutCourseNestedInput
@@ -801,7 +805,7 @@ export type CourseCreateWithoutModulesInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
@@ -819,7 +823,7 @@ export type CourseUncheckedCreateWithoutModulesInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   categories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
@@ -850,7 +854,7 @@ export type CourseUpdateWithoutModulesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
@@ -868,7 +872,7 @@ export type CourseUncheckedUpdateWithoutModulesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
@@ -883,7 +887,7 @@ export type CourseCreateWithoutMembershipPlansInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
@@ -901,7 +905,7 @@ export type CourseUncheckedCreateWithoutMembershipPlansInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   categories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
@@ -932,7 +936,7 @@ export type CourseUpdateWithoutMembershipPlansInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
@@ -950,7 +954,7 @@ export type CourseUncheckedUpdateWithoutMembershipPlansInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
@@ -965,7 +969,7 @@ export type CourseCreateWithoutPurchaseItemsInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
@@ -983,7 +987,7 @@ export type CourseUncheckedCreateWithoutPurchaseItemsInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   categories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
@@ -1014,7 +1018,7 @@ export type CourseUpdateWithoutPurchaseItemsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
@@ -1032,7 +1036,7 @@ export type CourseUncheckedUpdateWithoutPurchaseItemsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
@@ -1047,7 +1051,7 @@ export type CourseCreateWithoutReviewsInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
@@ -1065,7 +1069,7 @@ export type CourseUncheckedCreateWithoutReviewsInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   categories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
@@ -1096,7 +1100,7 @@ export type CourseUpdateWithoutReviewsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
@@ -1114,7 +1118,7 @@ export type CourseUncheckedUpdateWithoutReviewsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
@@ -1129,7 +1133,7 @@ export type CourseCreateWithoutCertificatesInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   creator: Prisma.UserCreateNestedOneWithoutCoursesCreatedInput
@@ -1147,7 +1151,7 @@ export type CourseUncheckedCreateWithoutCertificatesInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   categories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
@@ -1178,7 +1182,7 @@ export type CourseUpdateWithoutCertificatesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneRequiredWithoutCoursesCreatedNestedInput
@@ -1196,7 +1200,7 @@ export type CourseUncheckedUpdateWithoutCertificatesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
@@ -1212,7 +1216,7 @@ export type CourseCreateManyCreatorInput = {
   slug: string
   description: string
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: string
+  status?: $Enums.CourseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1222,7 +1226,7 @@ export type CourseUpdateWithoutCreatorInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.CourseCategoryUpdateManyWithoutCourseNestedInput
@@ -1239,7 +1243,7 @@ export type CourseUncheckedUpdateWithoutCreatorInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
@@ -1256,7 +1260,7 @@ export type CourseUncheckedUpdateManyWithoutCreatorInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1431,7 +1435,7 @@ export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     slug: string
     description: string
     price: runtime.Decimal
-    status: string
+    status: $Enums.CourseStatus
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["course"]>
@@ -1870,7 +1874,7 @@ export interface CourseFieldRefs {
   readonly slug: Prisma.FieldRef<"Course", 'String'>
   readonly description: Prisma.FieldRef<"Course", 'String'>
   readonly price: Prisma.FieldRef<"Course", 'Decimal'>
-  readonly status: Prisma.FieldRef<"Course", 'String'>
+  readonly status: Prisma.FieldRef<"Course", 'CourseStatus'>
   readonly createdAt: Prisma.FieldRef<"Course", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Course", 'DateTime'>
 }

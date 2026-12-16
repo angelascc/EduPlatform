@@ -4,7 +4,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/client';
 import { admin as adminPlugin } from 'better-auth/plugins';
-import { ac, userRole, adminRole } from "./permissions"
+import { ac, userRole, adminRole, teacherRole } from "./permissions"
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
@@ -21,10 +21,12 @@ export const auth = betterAuth({
     adminPlugin({
       ac,
       roles: {
-        USER: userRole,
-        ADMIN: adminRole,
+        user: userRole,
+        admin: adminRole,
+        teacher: teacherRole,
       },
-      defaultRole: 'USER'
+      defaultRole: 'user',
+      adminRoles: ['admin'],
     }),
   ],
   trustedOrigins: [

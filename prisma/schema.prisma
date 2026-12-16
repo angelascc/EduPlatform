@@ -1,7 +1,6 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// ==========================================
+// GENERATOR & DATASOURCE
+// ==========================================
 
 generator client {
   provider     = "prisma-client"
@@ -13,17 +12,70 @@ datasource db {
   provider = "postgresql"
 }
 
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MembershipPlanStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum PurchaseStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+  PAST_DUE
+}
+
+enum LessonResourceType {
+  VIDEO
+  PDF
+  DOCUMENT
+  AUDIO
+  LINK
+  OTHER
+}
+
+// ==========================================
+// 1. USERS (BETTER AUTH)
+// ==========================================
+
 model User {
-  id            String    @id
+  id            String   @id
   name          String
   email         String
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean  @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  role          String    @default("USER")
-  sessions      Session[]
-  accounts      Account[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  role          String   @default("user")
+
+  sessions Session[]
+  accounts Account[]
 
   banned     Boolean?  @default(false)
   banReason  String?
@@ -40,6 +92,10 @@ model User {
   @@map("user")
 }
 
+// ==========================================
+// 2. SESSIONS (BETTER AUTH)
+// ==========================================
+
 model Session {
   id        String   @id
   expiresAt DateTime
@@ -49,7 +105,8 @@ model Session {
   ipAddress String?
   userAgent String?
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   impersonatedBy String?
 
@@ -57,6 +114,10 @@ model Session {
   @@index([userId])
   @@map("session")
 }
+
+// ==========================================
+// 3. ACCOUNTS (BETTER AUTH)
+// ==========================================
 
 model Account {
   id                    String    @id
@@ -78,6 +139,10 @@ model Account {
   @@map("account")
 }
 
+// ==========================================
+// 4. VERIFICATIONS (BETTER AUTH)
+// ==========================================
+
 model Verification {
   id         String   @id
   identifier String
@@ -91,7 +156,7 @@ model Verification {
 }
 
 // ==========================================
-// 1. CATEGORIES
+// 5. CATEGORIES
 // ==========================================
 
 model Category {
@@ -99,26 +164,33 @@ model Category {
   name        String   @unique
   slug        String   @unique
   description String?
+  isActive    Boolean  @default(true)
+  parentId    Int?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children Category[] @relation("CategoryHierarchy")
+
   courses CourseCategory[]
 
+  @@index([isActive])
+  @@index([parentId])
   @@map("categories")
 }
 
 // ==========================================
-// 2. COURSES
+// 6. COURSES
 // ==========================================
 
 model Course {
-  id          Int     @id @default(autoincrement())
+  id          Int          @id @default(autoincrement())
   createdBy   String
   title       String
-  slug        String  @unique
-  description String  @db.Text
-  price       Decimal @db.Decimal(10, 2)
-  status      String  @default("DRAFT")
+  slug        String       @unique
+  description String       @db.Text
+  price       Decimal      @db.Decimal(10, 2)
+  status      CourseStatus @default(DRAFT)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -138,7 +210,7 @@ model Course {
 }
 
 // ==========================================
-// 3. COURSE CATEGORIES
+// 7. COURSE CATEGORIES
 // ==========================================
 
 model CourseCategory {
@@ -155,7 +227,7 @@ model CourseCategory {
 }
 
 // ==========================================
-// 4. MODULES
+// 8. MODULES
 // ==========================================
 
 model Module {
@@ -176,7 +248,7 @@ model Module {
 }
 
 // ==========================================
-// 5. LESSONS
+// 9. LESSONS
 // ==========================================
 
 model Lesson {
@@ -199,16 +271,16 @@ model Lesson {
 }
 
 // ==========================================
-// 6. LESSON RESOURCES
+// 10. LESSON RESOURCES
 // ==========================================
 
 model LessonResource {
-  id           Int     @id @default(autoincrement())
+  id           Int                @id @default(autoincrement())
   lessonId     Int
   name         String
   url          String
-  type         String
-  downloadable Boolean @default(false)
+  type         LessonResourceType
+  downloadable Boolean            @default(false)
 
   createdAt DateTime @default(now())
 
@@ -219,16 +291,16 @@ model LessonResource {
 }
 
 // ==========================================
-// 7. MEMBERSHIP PLANS
+// 11. MEMBERSHIP PLANS
 // ==========================================
 
 model MembershipPlan {
-  id           Int     @id @default(autoincrement())
+  id           Int                  @id @default(autoincrement())
   name         String
-  description  String? @db.Text
-  price        Decimal @db.Decimal(10, 2)
+  description  String?              @db.Text
+  price        Decimal              @db.Decimal(10, 2)
   durationDays Int
-  status       String  @default("ACTIVE")
+  status       MembershipPlanStatus @default(ACTIVE)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -241,7 +313,7 @@ model MembershipPlan {
 }
 
 // ==========================================
-// 8. MEMBERSHIP COURSES
+// 12. MEMBERSHIP COURSES
 // ==========================================
 
 model MembershipCourse {
@@ -258,15 +330,15 @@ model MembershipCourse {
 }
 
 // ==========================================
-// 9. PURCHASES
+// 13. PURCHASES
 // ==========================================
 
 model Purchase {
-  id       Int     @id @default(autoincrement())
+  id       Int            @id @default(autoincrement())
   userId   String
-  total    Decimal @db.Decimal(10, 2)
-  currency String  @default("PEN")
-  status   String  @default("PENDING")
+  total    Decimal        @db.Decimal(10, 2)
+  currency String         @default("PEN")
+  status   PurchaseStatus @default(PENDING)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -282,7 +354,7 @@ model Purchase {
 }
 
 // ==========================================
-// 10. PURCHASE ITEMS
+// 14. PURCHASE ITEMS
 // ==========================================
 
 model PurchaseItem {
@@ -309,16 +381,16 @@ model PurchaseItem {
 }
 
 // ==========================================
-// 11. PAYMENTS
+// 15. PAYMENTS
 // ==========================================
 
 model Payment {
-  id                   Int       @id @default(autoincrement())
+  id                   Int           @id @default(autoincrement())
   purchaseId           Int
-  transactionReference String?   @unique
+  transactionReference String?       @unique
   provider             String
-  amount               Decimal   @db.Decimal(10, 2)
-  status               String    @default("PENDING")
+  amount               Decimal       @db.Decimal(10, 2)
+  status               PaymentStatus @default(PENDING)
   paidAt               DateTime?
 
   createdAt DateTime @default(now())
@@ -333,7 +405,7 @@ model Payment {
 }
 
 // ==========================================
-// 12. PAYMENT RECEIPTS
+// 16. PAYMENT RECEIPTS
 // ==========================================
 
 model PaymentReceipt {
@@ -351,17 +423,17 @@ model PaymentReceipt {
 }
 
 // ==========================================
-// 13. SUBSCRIPTIONS
+// 17. SUBSCRIPTIONS
 // ==========================================
 
 model Subscription {
-  id             Int      @id @default(autoincrement())
+  id             Int                @id @default(autoincrement())
   userId         String
-  purchaseItemId Int      @unique
+  purchaseItemId Int                @unique
   startDate      DateTime
   endDate        DateTime
-  autoRenew      Boolean  @default(false)
-  status         String   @default("ACTIVE")
+  autoRenew      Boolean            @default(false)
+  status         SubscriptionStatus @default(ACTIVE)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -376,7 +448,7 @@ model Subscription {
 }
 
 // ==========================================
-// 14. LESSON PROGRESS
+// 18. LESSON PROGRESS
 // ==========================================
 
 model LessonProgress {
@@ -398,7 +470,7 @@ model LessonProgress {
 }
 
 // ==========================================
-// 15. REVIEWS
+// 19. REVIEWS
 // ==========================================
 
 model Review {
@@ -420,7 +492,7 @@ model Review {
 }
 
 // ==========================================
-// 16. CERTIFICATES
+// 20. CERTIFICATES
 // ==========================================
 
 model Certificate {

@@ -41,7 +41,7 @@ export type PurchaseMinAggregateOutputType = {
   userId: string | null
   total: runtime.Decimal | null
   currency: string | null
-  status: string | null
+  status: $Enums.PurchaseStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -51,7 +51,7 @@ export type PurchaseMaxAggregateOutputType = {
   userId: string | null
   total: runtime.Decimal | null
   currency: string | null
-  status: string | null
+  status: $Enums.PurchaseStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -200,7 +200,7 @@ export type PurchaseGroupByOutputType = {
   userId: string
   total: runtime.Decimal
   currency: string
-  status: string
+  status: $Enums.PurchaseStatus
   createdAt: Date
   updatedAt: Date
   _count: PurchaseCountAggregateOutputType | null
@@ -233,7 +233,7 @@ export type PurchaseWhereInput = {
   userId?: Prisma.StringFilter<"Purchase"> | string
   total?: Prisma.DecimalFilter<"Purchase"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"Purchase"> | string
-  status?: Prisma.StringFilter<"Purchase"> | string
+  status?: Prisma.EnumPurchaseStatusFilter<"Purchase"> | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFilter<"Purchase"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Purchase"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -262,7 +262,7 @@ export type PurchaseWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.StringFilter<"Purchase"> | string
   total?: Prisma.DecimalFilter<"Purchase"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"Purchase"> | string
-  status?: Prisma.StringFilter<"Purchase"> | string
+  status?: Prisma.EnumPurchaseStatusFilter<"Purchase"> | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFilter<"Purchase"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Purchase"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -293,7 +293,7 @@ export type PurchaseScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"Purchase"> | string
   total?: Prisma.DecimalWithAggregatesFilter<"Purchase"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringWithAggregatesFilter<"Purchase"> | string
-  status?: Prisma.StringWithAggregatesFilter<"Purchase"> | string
+  status?: Prisma.EnumPurchaseStatusWithAggregatesFilter<"Purchase"> | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Purchase"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Purchase"> | Date | string
 }
@@ -301,7 +301,7 @@ export type PurchaseScalarWhereWithAggregatesInput = {
 export type PurchaseCreateInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
-  status?: string
+  status?: $Enums.PurchaseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPurchasesInput
@@ -314,7 +314,7 @@ export type PurchaseUncheckedCreateInput = {
   userId: string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
-  status?: string
+  status?: $Enums.PurchaseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.PurchaseItemUncheckedCreateNestedManyWithoutPurchaseInput
@@ -324,7 +324,7 @@ export type PurchaseUncheckedCreateInput = {
 export type PurchaseUpdateInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPurchaseStatusFieldUpdateOperationsInput | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPurchasesNestedInput
@@ -337,7 +337,7 @@ export type PurchaseUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPurchaseStatusFieldUpdateOperationsInput | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.PurchaseItemUncheckedUpdateManyWithoutPurchaseNestedInput
@@ -349,7 +349,7 @@ export type PurchaseCreateManyInput = {
   userId: string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
-  status?: string
+  status?: $Enums.PurchaseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -357,7 +357,7 @@ export type PurchaseCreateManyInput = {
 export type PurchaseUpdateManyMutationInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPurchaseStatusFieldUpdateOperationsInput | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -367,7 +367,7 @@ export type PurchaseUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPurchaseStatusFieldUpdateOperationsInput | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -469,6 +469,10 @@ export type PurchaseUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.PurchaseScalarWhereInput | Prisma.PurchaseScalarWhereInput[]
 }
 
+export type EnumPurchaseStatusFieldUpdateOperationsInput = {
+  set?: $Enums.PurchaseStatus
+}
+
 export type PurchaseCreateNestedOneWithoutItemsInput = {
   create?: Prisma.XOR<Prisma.PurchaseCreateWithoutItemsInput, Prisma.PurchaseUncheckedCreateWithoutItemsInput>
   connectOrCreate?: Prisma.PurchaseCreateOrConnectWithoutItemsInput
@@ -500,7 +504,7 @@ export type PurchaseUpdateOneRequiredWithoutPaymentsNestedInput = {
 export type PurchaseCreateWithoutUserInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
-  status?: string
+  status?: $Enums.PurchaseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.PurchaseItemCreateNestedManyWithoutPurchaseInput
@@ -511,7 +515,7 @@ export type PurchaseUncheckedCreateWithoutUserInput = {
   id?: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
-  status?: string
+  status?: $Enums.PurchaseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.PurchaseItemUncheckedCreateNestedManyWithoutPurchaseInput
@@ -552,7 +556,7 @@ export type PurchaseScalarWhereInput = {
   userId?: Prisma.StringFilter<"Purchase"> | string
   total?: Prisma.DecimalFilter<"Purchase"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"Purchase"> | string
-  status?: Prisma.StringFilter<"Purchase"> | string
+  status?: Prisma.EnumPurchaseStatusFilter<"Purchase"> | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFilter<"Purchase"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Purchase"> | Date | string
 }
@@ -560,7 +564,7 @@ export type PurchaseScalarWhereInput = {
 export type PurchaseCreateWithoutItemsInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
-  status?: string
+  status?: $Enums.PurchaseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPurchasesInput
@@ -572,7 +576,7 @@ export type PurchaseUncheckedCreateWithoutItemsInput = {
   userId: string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
-  status?: string
+  status?: $Enums.PurchaseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutPurchaseInput
@@ -597,7 +601,7 @@ export type PurchaseUpdateToOneWithWhereWithoutItemsInput = {
 export type PurchaseUpdateWithoutItemsInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPurchaseStatusFieldUpdateOperationsInput | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPurchasesNestedInput
@@ -609,7 +613,7 @@ export type PurchaseUncheckedUpdateWithoutItemsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPurchaseStatusFieldUpdateOperationsInput | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutPurchaseNestedInput
@@ -618,7 +622,7 @@ export type PurchaseUncheckedUpdateWithoutItemsInput = {
 export type PurchaseCreateWithoutPaymentsInput = {
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
-  status?: string
+  status?: $Enums.PurchaseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPurchasesInput
@@ -630,7 +634,7 @@ export type PurchaseUncheckedCreateWithoutPaymentsInput = {
   userId: string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
-  status?: string
+  status?: $Enums.PurchaseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.PurchaseItemUncheckedCreateNestedManyWithoutPurchaseInput
@@ -655,7 +659,7 @@ export type PurchaseUpdateToOneWithWhereWithoutPaymentsInput = {
 export type PurchaseUpdateWithoutPaymentsInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPurchaseStatusFieldUpdateOperationsInput | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPurchasesNestedInput
@@ -667,7 +671,7 @@ export type PurchaseUncheckedUpdateWithoutPaymentsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPurchaseStatusFieldUpdateOperationsInput | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.PurchaseItemUncheckedUpdateManyWithoutPurchaseNestedInput
@@ -677,7 +681,7 @@ export type PurchaseCreateManyUserInput = {
   id?: number
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
-  status?: string
+  status?: $Enums.PurchaseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -685,7 +689,7 @@ export type PurchaseCreateManyUserInput = {
 export type PurchaseUpdateWithoutUserInput = {
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPurchaseStatusFieldUpdateOperationsInput | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.PurchaseItemUpdateManyWithoutPurchaseNestedInput
@@ -696,7 +700,7 @@ export type PurchaseUncheckedUpdateWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPurchaseStatusFieldUpdateOperationsInput | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.PurchaseItemUncheckedUpdateManyWithoutPurchaseNestedInput
@@ -707,7 +711,7 @@ export type PurchaseUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPurchaseStatusFieldUpdateOperationsInput | $Enums.PurchaseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -824,7 +828,7 @@ export type $PurchasePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     userId: string
     total: runtime.Decimal
     currency: string
-    status: string
+    status: $Enums.PurchaseStatus
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["purchase"]>
@@ -1257,7 +1261,7 @@ export interface PurchaseFieldRefs {
   readonly userId: Prisma.FieldRef<"Purchase", 'String'>
   readonly total: Prisma.FieldRef<"Purchase", 'Decimal'>
   readonly currency: Prisma.FieldRef<"Purchase", 'String'>
-  readonly status: Prisma.FieldRef<"Purchase", 'String'>
+  readonly status: Prisma.FieldRef<"Purchase", 'PurchaseStatus'>
   readonly createdAt: Prisma.FieldRef<"Purchase", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Purchase", 'DateTime'>
 }

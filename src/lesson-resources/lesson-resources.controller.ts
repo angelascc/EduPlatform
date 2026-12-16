@@ -1,0 +1,97 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  ParseIntPipe,
+  UseGuards,
+} from '@nestjs/common';
+
+import { OptionalAuth } from '@thallesp/nestjs-better-auth';
+
+import { LessonResourcesService } from './lesson-resources.service';
+import { CreateLessonResourceDto } from './dto/create-lesson-resource.dto';
+import { UpdateLessonResourceDto } from './dto/update-lesson-resource.dto';
+
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { RolesGuard } from '../auth/guards/roles.guard';
+
+import type { CurrentUser as CurrentUserType } from '../auth/interfaces/current-user.interface';
+
+@Controller()
+export class LessonResourcesController {
+  constructor(
+    private readonly lessonResourcesService: LessonResourcesService,
+  ) {}
+
+  @Get('lessons/:lessonId/resources')
+  @OptionalAuth()
+  findAll(
+    @Param('lessonId', ParseIntPipe) lessonId: number,
+    @CurrentUser() currentUser?: CurrentUserType,
+  ) {
+    return this.lessonResourcesService.findAll(
+      lessonId,
+      currentUser,
+    );
+  }
+
+  @Get('lesson-resources/:id')
+  @OptionalAuth()
+  findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() currentUser?: CurrentUserType,
+  ) {
+    return this.lessonResourcesService.findOne(
+      id,
+      currentUser,
+    );
+  }
+
+  @Post('lessons/:lessonId/resources')
+  @UseGuards(RolesGuard)
+  @Roles('teacher', 'admin')
+  create(
+    @Param('lessonId', ParseIntPipe) lessonId: number,
+    @Body() data: CreateLessonResourceDto,
+    @CurrentUser() currentUser: CurrentUserType,
+  ) {
+    return this.lessonResourcesService.create(
+      lessonId,
+      data,
+      currentUser,
+    );
+  }
+
+  @Patch('lesson-resources/:id')
+  @UseGuards(RolesGuard)
+  @Roles('teacher', 'admin')
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() data: UpdateLessonResourceDto,
+    @CurrentUser() currentUser: CurrentUserType,
+  ) {
+    return this.lessonResourcesService.update(
+      id,
+      data,
+      currentUser,
+    );
+  }
+
+  @Delete('lesson-resources/:id')
+  @UseGuards(RolesGuard)
+  @Roles('teacher', 'admin')
+  remove(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() currentUser: CurrentUserType,
+  ) {
+    return this.lessonResourcesService.remove(
+      id,
+      currentUser,
+    );
+  }
+}

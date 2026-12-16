@@ -546,14 +546,6 @@ export type PurchaseItemUncheckedUpdateManyWithoutPurchaseNestedInput = {
   deleteMany?: Prisma.PurchaseItemScalarWhereInput | Prisma.PurchaseItemScalarWhereInput[]
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type PurchaseItemCreateNestedOneWithoutSubscriptionInput = {
   create?: Prisma.XOR<Prisma.PurchaseItemCreateWithoutSubscriptionInput, Prisma.PurchaseItemUncheckedCreateWithoutSubscriptionInput>
   connectOrCreate?: Prisma.PurchaseItemCreateOrConnectWithoutSubscriptionInput

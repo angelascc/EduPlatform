@@ -25,7 +25,7 @@ export class UsersController {
     const roles = (Array.isArray(role) ? role : (role ?? '').split(','))
       .map((item) => item.trim());
 
-    if (!roles.includes('ADMIN')) {
+    if (!roles.includes('admin')) {
       throw new ForbiddenException(
         'You do not have permission to access this resource',
       );
@@ -45,7 +45,7 @@ export class UsersController {
     const roles = (Array.isArray(role) ? role : (role ?? '').split(','))
       .map((item) => item.trim());
 
-    if (!roles.includes('ADMIN')) {
+    if (!roles.includes('admin')) {
       throw new ForbiddenException(
         'You do not have permission to access this resource',
       );
