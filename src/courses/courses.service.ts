@@ -6,6 +6,9 @@ import {
   ConflictException,
 } from '@nestjs/common';
 
+import { visibleCategoryWhere } from '../categories/category-visibility';
+import { pageOptions, paginated } from '../common/pagination';
+import type { FindMyCoursesQueryDto } from './dto/find-my-courses-query.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
@@ -95,10 +98,6 @@ export class CoursesService {
 
   // The public catalog includes all published courses.
   async findAll(query: FindCoursesQueryDto) {
-    const page = query.page ?? 1;
-    const limit = query.limit ?? 10;
-    const skip = (page - 1) * limit;
-
     // Validate the price range.
     if (
       query.minPrice !== undefined &&
@@ -148,11 +147,12 @@ export class CoursesService {
     // Filter by parent category.
     if (query.categoryId !== undefined) {
       const category = await this.prisma.category.findUnique({
-        where: { id: query.categoryId },
+        where: { id: query.categoryId, ...visibleCategoryWhere },
         select: {
           id: true,
           parentId: true,
           children: {
+            where: visibleCategoryWhere,
             select: { id: true },
           },
         },
@@ -171,7 +171,7 @@ export class CoursesService {
       // Filter by a specific subcategory.
       if (query.subcategoryId !== undefined) {
         const subcategory = await this.prisma.category.findUnique({
-          where: { id: query.subcategoryId },
+          where: { id: query.subcategoryId, ...visibleCategoryWhere },
           select: {
             id: true,
             parentId: true,
@@ -209,7 +209,7 @@ export class CoursesService {
       }
     } else if (query.subcategoryId !== undefined) {
       const subcategory = await this.prisma.category.findUnique({
-        where: { id: query.subcategoryId },
+        where: { id: query.subcategoryId, ...visibleCategoryWhere },
         select: {
           id: true,
           parentId: true,
@@ -255,7 +255,7 @@ export class CoursesService {
       };
     }
 
-    // Sort the results.
+    // Sort the results with a unique tie-breaker for pagination.
     const orderBy: Prisma.CourseOrderByWithRelationInput =
       query.sortBy === 'oldest'
         ? { createdAt: 'asc' }
@@ -270,31 +270,23 @@ export class CoursesService {
         where,
         include: {
           categories: {
+            where: { category: visibleCategoryWhere },
             include: {
               category: true,
             },
           },
         },
-        orderBy,
-        skip,
-        take: limit,
+        orderBy: [orderBy, { id: 'asc' }],
+        ...pageOptions(query),
       }),
       this.prisma.course.count({ where }),
     ]);
 
-    return {
-      data: courses,
-      meta: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
-    };
+    return paginated(courses, total, query);
   }
 
   // Courses created by the authenticated user.
-  async findMyCourses(currentUser: CurrentUser) {
+  async findMyCourses(query: FindMyCoursesQueryDto, currentUser: CurrentUser) {
     const where =
       currentUser.role === 'admin'
         ? {}
@@ -302,27 +294,41 @@ export class CoursesService {
             createdBy: currentUser.id,
           };
 
-    return this.prisma.course.findMany({
-      where,
-      include: {
-        categories: {
+    const [data, total] = await this.prisma.$transaction(
+      [
+        this.prisma.course.findMany({
+          where,
           include: {
-            category: true,
+            categories: {
+              include: {
+                category: true,
+              },
+            },
           },
-        },
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          ...pageOptions(query),
+        }),
+        this.prisma.course.count({ where }),
+      ],
+      { isolationLevel: 'RepeatableRead' },
+    );
+    return paginated(data, total, query);
   }
 
   // Get course details.
   async findOne(id: number, currentUser?: CurrentUser) {
+    const visibleCategories: Prisma.CourseCategoryWhereInput[] = [
+      { category: visibleCategoryWhere },
+    ];
+    if (currentUser?.role === 'teacher') {
+      visibleCategories.push({ course: { createdBy: currentUser.id } });
+    }
+
     const course = await this.prisma.course.findUnique({
       where: { id },
       include: {
         categories: {
+          where: currentUser?.role === 'admin' ? undefined : { OR: visibleCategories },
           include: {
             category: true,
           },

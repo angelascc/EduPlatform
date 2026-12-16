@@ -1,62 +1,49 @@
 import {
   Controller,
   Get,
-  Param,
-  ForbiddenException,
+  Header,
   NotFoundException,
+  Param,
+  Query,
 } from '@nestjs/common';
-import { Session } from '@thallesp/nestjs-better-auth';
+import { Roles, Session } from '@thallesp/nestjs-better-auth';
 import type { UserSession } from '@thallesp/nestjs-better-auth';
-
+import type { auth } from '../auth/auth';
+import { FindUsersQueryDto } from './dto/find-users-query.dto';
 import { UsersService } from './users.service';
 
 @Controller('users')
 export class UsersController {
-  constructor(
-    private readonly usersService: UsersService,
-  ) {}
+  constructor(private readonly usersService: UsersService) {}
+
+  @Get('me')
+  @Header('Cache-Control', 'private, no-store')
+  getMe(@Session() { user }: UserSession<typeof auth>) {
+    const { id, name, email, emailVerified, image, role, createdAt } = user;
+    return { id, name, email, emailVerified, image, role, createdAt };
+  }
+
+  @Get()
+  @Roles(['admin'])
+  @Header('Cache-Control', 'private, no-store')
+  list(@Query() query: FindUsersQueryDto) {
+    return this.usersService.list(query);
+  }
 
   @Get('admin')
-  async getAdminArea(
-    @Session() session: UserSession,
-  ) {
-    const role = session.user.role;
-    debugger;
-    const roles = (Array.isArray(role) ? role : (role ?? '').split(','))
-      .map((item) => item.trim());
-
-    if (!roles.includes('admin')) {
-      throw new ForbiddenException(
-        'You do not have permission to access this resource',
-      );
-    }
-
+  @Roles(['admin'])
+  getAdminArea() {
     return {
       message: 'Welcome to the EduPlatform administration panel',
     };
   }
 
   @Get(':id')
-  async findOne(
-    @Param('id') id: string,
-    @Session() session: UserSession,
-  ) {
-    const role = session.user.role;
-    const roles = (Array.isArray(role) ? role : (role ?? '').split(','))
-      .map((item) => item.trim());
-
-    if (!roles.includes('admin')) {
-      throw new ForbiddenException(
-        'You do not have permission to access this resource',
-      );
-    }
-
+  @Roles(['admin'])
+  @Header('Cache-Control', 'private, no-store')
+  async findOne(@Param('id') id: string) {
     const user = await this.usersService.findById(id);
-
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
+    if (!user) throw new NotFoundException('User not found');
     return user;
   }
 }

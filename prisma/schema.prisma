@@ -87,6 +87,7 @@ model User {
   lessonProgress LessonProgress[]
   reviews        Review[]
   certificates   Certificate[]
+  notifications  Notification[]
 
   @@unique([email])
   @@map("user")
@@ -334,11 +335,12 @@ model MembershipCourse {
 // ==========================================
 
 model Purchase {
-  id       Int            @id @default(autoincrement())
-  userId   String
-  total    Decimal        @db.Decimal(10, 2)
-  currency String         @default("PEN")
-  status   PurchaseStatus @default(PENDING)
+  id         Int            @id @default(autoincrement())
+  userId     String
+  total      Decimal        @db.Decimal(10, 2)
+  currency   String         @default("PEN")
+  requestKey String?
+  status     PurchaseStatus @default(PENDING)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -347,6 +349,7 @@ model Purchase {
   items    PurchaseItem[]
   payments Payment[]
 
+  @@unique([userId, requestKey])
   @@index([userId])
   @@index([status])
   @@index([createdAt])
@@ -358,11 +361,12 @@ model Purchase {
 // ==========================================
 
 model PurchaseItem {
-  id               Int     @id @default(autoincrement())
-  purchaseId       Int
-  courseId         Int?
-  membershipPlanId Int?
-  unitPrice        Decimal @db.Decimal(10, 2)
+  id                     Int     @id @default(autoincrement())
+  purchaseId             Int
+  courseId               Int?
+  membershipPlanId       Int?
+  unitPrice              Decimal @db.Decimal(10, 2)
+  membershipDurationDays Int?
 
   createdAt DateTime @default(now())
 
@@ -508,4 +512,31 @@ model Certificate {
   @@unique([userId, courseId])
   @@index([courseId])
   @@map("certificates")
+}
+
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    String
+  type      String
+  entityId  Int
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, id])
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, id])
+  @@index([entityType, entityId, id])
+  @@map("audit_logs")
 }

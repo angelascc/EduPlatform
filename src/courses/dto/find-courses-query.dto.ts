@@ -10,8 +10,9 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 
-export class FindCoursesQueryDto {
+export class FindCoursesQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
   @MinLength(2)
@@ -49,18 +50,11 @@ export class FindCoursesQueryDto {
   @Max(5)
   minRating?: number;
 
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(20)
-  limit?: number = 10;
+  override limit = 10;
 
   @IsOptional()
   @IsIn(['newest', 'oldest', 'price_asc', 'price_desc'])

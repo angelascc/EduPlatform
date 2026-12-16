@@ -4,6 +4,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { pageOptions, paginated } from '../common/pagination';
+import type { FindLessonResourcesQueryDto } from './dto/find-lesson-resources-query.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AccessService } from '../common/services/access.service';
 
@@ -22,18 +24,28 @@ export class LessonResourcesService {
     private readonly accessService: AccessService,
   ) {}
 
-  async findAll(lessonId: number, currentUser?: CurrentUser) {
+  async findAll(
+    lessonId: number,
+    query: FindLessonResourcesQueryDto,
+    currentUser?: CurrentUser,
+  ) {
     const lesson = await this.findLesson(lessonId);
 
-    await this.validateAccess(
-      lesson.module.courseId,
-      currentUser,
-    );
+    await this.validateAccess(lesson.module.courseId, currentUser);
 
-    return this.prisma.lessonResource.findMany({
-      where: { lessonId },
-      orderBy: { createdAt: 'asc' },
-    });
+    const where = { lessonId };
+    const [data, total] = await this.prisma.$transaction(
+      [
+        this.prisma.lessonResource.findMany({
+          where,
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          ...pageOptions(query),
+        }),
+        this.prisma.lessonResource.count({ where }),
+      ],
+      { isolationLevel: 'RepeatableRead' },
+    );
+    return paginated(data, total, query);
   }
 
   async findOne(id: number, currentUser?: CurrentUser) {

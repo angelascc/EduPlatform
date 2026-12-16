@@ -5,6 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { pageOptions, paginated } from '../common/pagination';
+import type { FindModulesQueryDto } from './dto/find-modules-query.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AccessService } from '../common/services/access.service';
 import type { CurrentUser } from '../auth/interfaces/current-user.interface';
@@ -27,7 +29,11 @@ export class ModulesService {
   ) {}
 
   // List modules in a course
-  async findAll(courseId: number, currentUser?: CurrentUser) {
+  async findAll(
+    courseId: number,
+    query: FindModulesQueryDto,
+    currentUser?: CurrentUser,
+  ) {
     const course = await this.prisma.course.findUnique({
       where: { id: courseId },
       select: { id: true },
@@ -44,15 +50,22 @@ export class ModulesService {
     );
 
     if (!hasAccess) {
-      throw new ForbiddenException(
-        'You do not have access to this course',
-      );
+      throw new ForbiddenException('You do not have access to this course');
     }
 
-    return this.prisma.module.findMany({
-      where: { courseId },
-      orderBy: { position: 'asc' },
-    });
+    const where = { courseId };
+    const [data, total] = await this.prisma.$transaction(
+      [
+        this.prisma.module.findMany({
+          where,
+          orderBy: { position: 'asc' },
+          ...pageOptions(query),
+        }),
+        this.prisma.module.count({ where }),
+      ],
+      { isolationLevel: 'RepeatableRead' },
+    );
+    return paginated(data, total, query);
   }
 
   // Create a module

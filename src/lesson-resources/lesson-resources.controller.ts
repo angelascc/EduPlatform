@@ -7,12 +7,14 @@ import {
   Body,
   Param,
   ParseIntPipe,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 
 import { OptionalAuth } from '@thallesp/nestjs-better-auth';
 
 import { LessonResourcesService } from './lesson-resources.service';
+import { FindLessonResourcesQueryDto } from './dto/find-lesson-resources-query.dto';
 import { CreateLessonResourceDto } from './dto/create-lesson-resource.dto';
 import { UpdateLessonResourceDto } from './dto/update-lesson-resource.dto';
 
@@ -32,12 +34,10 @@ export class LessonResourcesController {
   @OptionalAuth()
   findAll(
     @Param('lessonId', ParseIntPipe) lessonId: number,
+    @Query() query: FindLessonResourcesQueryDto,
     @CurrentUser() currentUser?: CurrentUserType,
   ) {
-    return this.lessonResourcesService.findAll(
-      lessonId,
-      currentUser,
-    );
+    return this.lessonResourcesService.findAll(lessonId, query, currentUser);
   }
 
   @Get('lesson-resources/:id')

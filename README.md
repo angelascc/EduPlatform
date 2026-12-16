@@ -131,3 +131,58 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
 # EduPlatform
+
+## Usuarios y cuentas
+
+El frontend debe enviar la cookie de sesión en las solicitudes. Configura `FRONTEND_URL` con el origen del frontend para CORS y Better Auth. El valor local predeterminado es `http://localhost:3001`.
+
+| Ruta | Acceso | Resultado |
+| --- | --- | --- |
+| `GET /api/users/me` | Usuario autenticado | Perfil del usuario de la sesión |
+| `GET /api/users?page=1&limit=20` | Admin | Lista de perfiles con metadatos de paginación |
+| `GET /api/users/:id` | Admin | Perfil del usuario indicado |
+| `GET /api/users/admin` | Admin | Mensaje de bienvenida administrativo |
+| `POST /api/auth/admin/create-user` | Admin | Crea una cuenta con rol `admin`, `teacher` o `user` |
+
+Para cambiar roles, gestionar bloqueos y revocar sesiones, usa `adminClient` de Better Auth o las rutas nativas `POST /api/auth/admin/set-role`, `POST /api/auth/admin/ban-user`, `POST /api/auth/admin/unban-user` y `POST /api/auth/admin/revoke-user-sessions`. Los roles de EduPlatform son `user`, `teacher` y `admin`.
+
+Para crear una cuenta desde el frontend, llama a `authClient.admin.createUser({ name, email, password, role })` con la sesión del administrador. Configura `adminClient` con los mismos roles del servidor para que el SDK reconozca `teacher`. Si usas `fetch`, envía el mismo cuerpo como JSON con `credentials: 'include'`. El formulario puede mostrarse según los roles de `GET /api/users/me`. Better Auth aplica el permiso en el servidor y devuelve `401` sin sesión o `403` cuando la cuenta autenticada carece del permiso. El registro público asigna el rol `user`.
+
+## Módulos de EduPlatform
+
+La API usa el prefijo `/api` y la sesión de Better Auth. Para preparar la base de datos y regenerar el cliente Prisma:
+
+```bash
+npx prisma migrate deploy --config prisma7.config.ts
+npx prisma generate --config prisma7.config.ts
+```
+
+Usa una base PostgreSQL desechable para Jest e2e. Aplica las migraciones en esa base y pasa su conexión como `TEST_DATABASE_URL` al ejecutar `npm run test:e2e -- --runInBand`. Las pruebas crean sus propios datos de ejemplo.
+
+| Módulo | Rutas principales bajo `/api` | Acceso |
+| --- | --- | --- |
+| Planes | `GET /membership-plans`, `GET /membership-plans/:id` | Público, solo planes activos |
+| Administración de planes | `GET /membership-plans/admin`, `POST /membership-plans`, `PATCH /membership-plans/:id` | Admin |
+| Suscripciones | `GET /subscriptions`, `GET /subscriptions/:id`, `PATCH /subscriptions/:id/cancel` | Titular. Admin puede consultar cualquier suscripción y usar `GET /subscriptions/admin`. |
+| Compras | `POST /purchases`, `GET /purchases`, `GET /purchases/:id`, `PATCH /purchases/:id/cancel` | Titular. Admin puede consultar cualquier compra y usar `GET /purchases/admin`. |
+| Pagos y comprobantes | `GET /purchases/:id/payments`, `POST /purchases/:id/payments/confirm`, `PATCH /payments/:id/refund`, `POST /payments/:id/receipts` | Titular o admin para la consulta. Confirmaciones, reembolsos y comprobantes requieren admin. |
+| Progreso | `GET /courses/:id/progress`, `PUT /lessons/:id/progress` | Estudiante con acceso vigente al curso |
+| Valoraciones | `GET /courses/:id/reviews`, `PUT /courses/:id/reviews/me`, `DELETE /reviews/:id` | Lectura pública en cursos publicados. Escritura para estudiantes con acceso, eliminación por el autor o admin. |
+| Certificados | `POST /courses/:id/certificate`, `GET /certificates`, `GET /certificates/verify/:code` | Emisión y listado para el titular. Verificación pública por código. |
+| Notificaciones | `GET /notifications`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all` | Titular |
+| Historial comercial | `GET /commercial-history` | Titular |
+| Reportes y CSV | `GET /admin/reports/sales`, `GET /admin/reports/sales.csv` | Admin |
+| Dashboard | `GET /admin/dashboard` | Admin |
+| Auditoría | `GET /admin/audit` | Admin |
+
+Los listados aceptan `page` y `limit` y devuelven `{ data, meta }`. `meta` contiene `total`, `page`, `limit` y `totalPages`. Esto incluye `GET /courses/my-courses`, `GET /categories`, `GET /courses/:courseId/modules`, `GET /modules/:moduleId/lessons` y `GET /lessons/:lessonId/resources`. Categorías también acepta `includeInactive=true`.
+
+Solo los administradores pueden usar `includeInactive=true` o consultar directamente una categoría inactiva. Las categorías con un padre inactivo también se ocultan en las consultas públicas. El campo `entityId` del registro de auditoría es una cadena y admite los identificadores de usuario de Better Auth. Auditoría registra las altas administrativas, los cambios de rol, los bloqueos, los desbloqueos y la revocación de todas las sesiones de un usuario.
+
+Las compras y el historial aceptan `status`. El reporte JSON de ventas pagina los grupos por moneda y estado. La exportación CSV incluye todas las órdenes que coinciden con los filtros `status`, `from` y `to`. Las fechas son inclusivas y usan UTC con el formato `YYYY-MM-DD`. Auditoría acepta `actorId` y `entityType`.
+
+- Una orden acepta `requestKey`, `courseIds` y `membershipPlanId`. Envía al menos un producto. Reutiliza la misma `requestKey` al reintentar una orden. El servidor calcula el importe en PEN con los precios vigentes.
+- El administrador verifica el pago externo y registra `transactionReference`, `amount` y `currency`. La confirmación habilita el acceso y activa la membresía desde la fecha de confirmación. El endpoint de reembolso registra un reembolso externo integral y revoca el acceso que otorgó la compra. Los comprobantes se adjuntan con `documentNumber` y `documentUrl` (HTTPS).
+- Un plan acepta `name`, `description`, `price`, `durationDays`, `status` y `courseIds`. Cambiar `status` a `INACTIVE` retira el plan de la venta y conserva las suscripciones. Los cursos de una membresía siguen la selección vigente del plan. Cancelar una suscripción finaliza su acceso de inmediato. Para renovar, se puede comprar una nueva membresía al terminar la vigente.
+- El progreso recibe `completed`. La valoración recibe `rating` (entero de 1 a 5) y `comment` opcional. El certificado se emite tras completar todas las lecciones de un curso con al menos una lección. La verificación por código muestra el nombre del titular, el curso y la fecha de emisión.
+- Las notificaciones se guardan dentro de la plataforma. La auditoría registra operaciones comerciales, cambios de planes y suscripciones, emisión de certificados y cambios de valoraciones.

@@ -1,6 +1,6 @@
-
 import { Injectable } from '@nestjs/common';
 
+import type { Prisma } from '../../generated/client';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
@@ -11,6 +11,7 @@ export class AccessService {
     courseId: number,
     userId?: string,
     role?: string,
+    db: Prisma.TransactionClient = this.prisma,
   ): Promise<boolean> {
     // Admins have access to all content.
     if (role === 'admin') {
@@ -22,60 +23,40 @@ export class AccessService {
       return false;
     }
 
-    // Teachers can access the content of their own courses.
-    const course = await this.prisma.course.findUnique({
-      where: { id: courseId },
-      select: { createdBy: true },
-    });
-
-    if (!course) {
-      return false;
-    }
-
-    if (role === 'teacher' && course.createdBy === userId) {
-      return true;
-    }
-
-    // A direct purchase must be paid.
-    const directPurchase = await this.prisma.purchaseItem.findFirst({
-      where: {
-        courseId,
-        purchase: {
-          userId,
-          status: 'PAID',
-        },
-      },
-      select: { id: true },
-    });
-
-    if (directPurchase) {
-      return true;
-    }
-
-    // The subscription must be active and within its validity period.
     const now = new Date();
-
-    const activeSubscription =
-      await this.prisma.subscription.findFirst({
-        where: {
-          userId,
-          status: 'ACTIVE',
-          startDate: { lte: now },
-          endDate: { gt: now },
-          purchaseItem: {
-            purchase: {
-              status: 'PAID',
-            },
-            membershipPlan: {
-              courses: {
-                some: { courseId },
+    const accessRules: Prisma.CourseWhereInput[] = [
+      {
+        purchaseItems: { some: { purchase: { userId, status: 'PAID' } } },
+      },
+      {
+        membershipPlans: {
+          some: {
+            membership: {
+              purchaseItems: {
+                some: {
+                  purchase: { status: 'PAID' },
+                  subscription: {
+                    userId,
+                    status: 'ACTIVE',
+                    startDate: { lte: now },
+                    endDate: { gt: now },
+                  },
+                },
               },
             },
           },
         },
-        select: { id: true },
-      });
+      },
+    ];
+    if (role === 'teacher') {
+      accessRules.push({ createdBy: userId });
+    }
 
-    return Boolean(activeSubscription);
+    const course = await db.course.findFirst({
+      where: { id: courseId, OR: accessRules },
+      select: { id: true },
+    });
+
+    return course !== null;
   }
 }

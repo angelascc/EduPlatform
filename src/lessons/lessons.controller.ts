@@ -7,12 +7,14 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 
 import { OptionalAuth } from '@thallesp/nestjs-better-auth';
 
 import { LessonsService } from './lessons.service';
+import { FindLessonsQueryDto } from './dto/find-lessons-query.dto';
 import { CreateLessonDto } from './dto/create-lesson.dto';
 import { UpdateLessonDto } from './dto/update-lesson.dto';
 
@@ -30,9 +32,10 @@ export class LessonsController {
   @OptionalAuth()
   findAll(
     @Param('moduleId', ParseIntPipe) moduleId: number,
+    @Query() query: FindLessonsQueryDto,
     @CurrentUserDecorator() currentUser: CurrentUser | undefined,
   ) {
-    return this.lessonsService.findAll(moduleId, currentUser);
+    return this.lessonsService.findAll(moduleId, query, currentUser);
   }
 
   // Get lesson details

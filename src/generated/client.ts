@@ -139,3 +139,13 @@ export type Review = Prisma.ReviewModel
  * 
  */
 export type Certificate = Prisma.CertificateModel
+/**
+ * Model Notification
+ *
+ */
+export type Notification = Prisma.NotificationModel
+/**
+ * Model AuditLog
+ *
+ */
+export type AuditLog = Prisma.AuditLogModel

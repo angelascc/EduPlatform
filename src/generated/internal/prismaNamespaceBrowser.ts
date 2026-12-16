@@ -70,7 +70,9 @@ export const ModelName = {
   Subscription: 'Subscription',
   LessonProgress: 'LessonProgress',
   Review: 'Review',
-  Certificate: 'Certificate'
+  Certificate: 'Certificate',
+  Notification: 'Notification',
+  AuditLog: 'AuditLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -254,6 +256,7 @@ export const PurchaseScalarFieldEnum = {
   userId: 'userId',
   total: 'total',
   currency: 'currency',
+  requestKey: 'requestKey',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -268,6 +271,7 @@ export const PurchaseItemScalarFieldEnum = {
   courseId: 'courseId',
   membershipPlanId: 'membershipPlanId',
   unitPrice: 'unitPrice',
+  membershipDurationDays: 'membershipDurationDays',
   createdAt: 'createdAt'
 } as const
 
@@ -350,6 +354,30 @@ export const CertificateScalarFieldEnum = {
 } as const
 
 export type CertificateScalarFieldEnum = (typeof CertificateScalarFieldEnum)[keyof typeof CertificateScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  entityId: 'entityId',
+  createdAt: 'createdAt',
+  readAt: 'readAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const AuditLogScalarFieldEnum = {
+  id: 'id',
+  actorId: 'actorId',
+  action: 'action',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  createdAt: 'createdAt'
+} as const
+
+export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
 export const SortOrder = {

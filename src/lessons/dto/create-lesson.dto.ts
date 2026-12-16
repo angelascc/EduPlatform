@@ -15,7 +15,7 @@ export class CreateLessonDto {
 
   @IsOptional()
   @IsString()
-  description?: string;
+  description?: string | null;
 
   @IsInt()
   @Min(1)

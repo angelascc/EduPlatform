@@ -1,13 +1,13 @@
 import {
   IsString,
   IsNotEmpty,
-  IsOptional,
   IsNumber,
   IsArray,
   IsInt,
   Min,
   MaxLength,
   ArrayUnique,
+  ValidateIf,
 } from 'class-validator';
 
 export class CreateCourseDto {
@@ -29,7 +29,7 @@ export class CreateCourseDto {
   @Min(0)
   price: number;
 
-  @IsOptional()
+  @ValidateIf((_, value: unknown) => value !== undefined)
   @IsArray()
   @ArrayUnique()
   @IsInt({ each: true })

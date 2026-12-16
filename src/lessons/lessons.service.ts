@@ -4,19 +4,21 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { pageOptions, paginated } from '../common/pagination';
+import type { FindLessonsQueryDto } from './dto/find-lessons-query.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AccessService } from '../common/services/access.service';
 import type { CurrentUser } from '../auth/interfaces/current-user.interface';
 
 interface CreateLessonData {
   title: string;
-  description?: string;
+  description?: string | null;
   position: number;
 }
 
 interface UpdateLessonData {
   title?: string;
-  description?: string;
+  description?: string | null;
   position?: number;
 }
 
@@ -28,7 +30,11 @@ export class LessonsService {
   ) {}
 
   // List lessons in a module
-  async findAll(moduleId: number, currentUser?: CurrentUser) {
+  async findAll(
+    moduleId: number,
+    query: FindLessonsQueryDto,
+    currentUser?: CurrentUser,
+  ) {
     const module = await this.prisma.module.findUnique({
       where: { id: moduleId },
       select: {
@@ -48,15 +54,22 @@ export class LessonsService {
     );
 
     if (!hasAccess) {
-      throw new ForbiddenException(
-        'You do not have access to this course',
-      );
+      throw new ForbiddenException('You do not have access to this course');
     }
 
-    return this.prisma.lesson.findMany({
-      where: { moduleId },
-      orderBy: { position: 'asc' },
-    });
+    const where = { moduleId };
+    const [data, total] = await this.prisma.$transaction(
+      [
+        this.prisma.lesson.findMany({
+          where,
+          orderBy: { position: 'asc' },
+          ...pageOptions(query),
+        }),
+        this.prisma.lesson.count({ where }),
+      ],
+      { isolationLevel: 'RepeatableRead' },
+    );
+    return paginated(data, total, query);
   }
 
   // Get lesson details

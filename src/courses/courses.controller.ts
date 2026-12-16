@@ -14,6 +14,7 @@ import {
 import { OptionalAuth } from '@thallesp/nestjs-better-auth';
 
 import { CoursesService } from './courses.service';
+import { FindMyCoursesQueryDto } from './dto/find-my-courses-query.dto';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { FindCoursesQueryDto } from './dto/find-courses-query.dto';
@@ -50,9 +51,10 @@ export class CoursesController {
   @UseGuards(RolesGuard)
   @Roles('teacher', 'admin')
   findMyCourses(
+    @Query() query: FindMyCoursesQueryDto,
     @CurrentUserDecorator() currentUser: CurrentUser,
   ) {
-    return this.coursesService.findMyCourses(currentUser);
+    return this.coursesService.findMyCourses(query, currentUser);
   }
 
   // Get course details

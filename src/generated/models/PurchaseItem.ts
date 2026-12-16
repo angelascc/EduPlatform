@@ -32,6 +32,7 @@ export type PurchaseItemAvgAggregateOutputType = {
   courseId: number | null
   membershipPlanId: number | null
   unitPrice: runtime.Decimal | null
+  membershipDurationDays: number | null
 }
 
 export type PurchaseItemSumAggregateOutputType = {
@@ -40,6 +41,7 @@ export type PurchaseItemSumAggregateOutputType = {
   courseId: number | null
   membershipPlanId: number | null
   unitPrice: runtime.Decimal | null
+  membershipDurationDays: number | null
 }
 
 export type PurchaseItemMinAggregateOutputType = {
@@ -48,6 +50,7 @@ export type PurchaseItemMinAggregateOutputType = {
   courseId: number | null
   membershipPlanId: number | null
   unitPrice: runtime.Decimal | null
+  membershipDurationDays: number | null
   createdAt: Date | null
 }
 
@@ -57,6 +60,7 @@ export type PurchaseItemMaxAggregateOutputType = {
   courseId: number | null
   membershipPlanId: number | null
   unitPrice: runtime.Decimal | null
+  membershipDurationDays: number | null
   createdAt: Date | null
 }
 
@@ -66,6 +70,7 @@ export type PurchaseItemCountAggregateOutputType = {
   courseId: number
   membershipPlanId: number
   unitPrice: number
+  membershipDurationDays: number
   createdAt: number
   _all: number
 }
@@ -77,6 +82,7 @@ export type PurchaseItemAvgAggregateInputType = {
   courseId?: true
   membershipPlanId?: true
   unitPrice?: true
+  membershipDurationDays?: true
 }
 
 export type PurchaseItemSumAggregateInputType = {
@@ -85,6 +91,7 @@ export type PurchaseItemSumAggregateInputType = {
   courseId?: true
   membershipPlanId?: true
   unitPrice?: true
+  membershipDurationDays?: true
 }
 
 export type PurchaseItemMinAggregateInputType = {
@@ -93,6 +100,7 @@ export type PurchaseItemMinAggregateInputType = {
   courseId?: true
   membershipPlanId?: true
   unitPrice?: true
+  membershipDurationDays?: true
   createdAt?: true
 }
 
@@ -102,6 +110,7 @@ export type PurchaseItemMaxAggregateInputType = {
   courseId?: true
   membershipPlanId?: true
   unitPrice?: true
+  membershipDurationDays?: true
   createdAt?: true
 }
 
@@ -111,6 +120,7 @@ export type PurchaseItemCountAggregateInputType = {
   courseId?: true
   membershipPlanId?: true
   unitPrice?: true
+  membershipDurationDays?: true
   createdAt?: true
   _all?: true
 }
@@ -207,6 +217,7 @@ export type PurchaseItemGroupByOutputType = {
   courseId: number | null
   membershipPlanId: number | null
   unitPrice: runtime.Decimal
+  membershipDurationDays: number | null
   createdAt: Date
   _count: PurchaseItemCountAggregateOutputType | null
   _avg: PurchaseItemAvgAggregateOutputType | null
@@ -239,6 +250,7 @@ export type PurchaseItemWhereInput = {
   courseId?: Prisma.IntNullableFilter<"PurchaseItem"> | number | null
   membershipPlanId?: Prisma.IntNullableFilter<"PurchaseItem"> | number | null
   unitPrice?: Prisma.DecimalFilter<"PurchaseItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.IntNullableFilter<"PurchaseItem"> | number | null
   createdAt?: Prisma.DateTimeFilter<"PurchaseItem"> | Date | string
   purchase?: Prisma.XOR<Prisma.PurchaseScalarRelationFilter, Prisma.PurchaseWhereInput>
   course?: Prisma.XOR<Prisma.CourseNullableScalarRelationFilter, Prisma.CourseWhereInput> | null
@@ -252,6 +264,7 @@ export type PurchaseItemOrderByWithRelationInput = {
   courseId?: Prisma.SortOrderInput | Prisma.SortOrder
   membershipPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  membershipDurationDays?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   purchase?: Prisma.PurchaseOrderByWithRelationInput
   course?: Prisma.CourseOrderByWithRelationInput
@@ -268,6 +281,7 @@ export type PurchaseItemWhereUniqueInput = Prisma.AtLeast<{
   courseId?: Prisma.IntNullableFilter<"PurchaseItem"> | number | null
   membershipPlanId?: Prisma.IntNullableFilter<"PurchaseItem"> | number | null
   unitPrice?: Prisma.DecimalFilter<"PurchaseItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.IntNullableFilter<"PurchaseItem"> | number | null
   createdAt?: Prisma.DateTimeFilter<"PurchaseItem"> | Date | string
   purchase?: Prisma.XOR<Prisma.PurchaseScalarRelationFilter, Prisma.PurchaseWhereInput>
   course?: Prisma.XOR<Prisma.CourseNullableScalarRelationFilter, Prisma.CourseWhereInput> | null
@@ -281,6 +295,7 @@ export type PurchaseItemOrderByWithAggregationInput = {
   courseId?: Prisma.SortOrderInput | Prisma.SortOrder
   membershipPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  membershipDurationDays?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.PurchaseItemCountOrderByAggregateInput
   _avg?: Prisma.PurchaseItemAvgOrderByAggregateInput
@@ -298,11 +313,13 @@ export type PurchaseItemScalarWhereWithAggregatesInput = {
   courseId?: Prisma.IntNullableWithAggregatesFilter<"PurchaseItem"> | number | null
   membershipPlanId?: Prisma.IntNullableWithAggregatesFilter<"PurchaseItem"> | number | null
   unitPrice?: Prisma.DecimalWithAggregatesFilter<"PurchaseItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.IntNullableWithAggregatesFilter<"PurchaseItem"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PurchaseItem"> | Date | string
 }
 
 export type PurchaseItemCreateInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
   purchase: Prisma.PurchaseCreateNestedOneWithoutItemsInput
   course?: Prisma.CourseCreateNestedOneWithoutPurchaseItemsInput
@@ -316,12 +333,14 @@ export type PurchaseItemUncheckedCreateInput = {
   courseId?: number | null
   membershipPlanId?: number | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutPurchaseItemInput
 }
 
 export type PurchaseItemUpdateInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   purchase?: Prisma.PurchaseUpdateOneRequiredWithoutItemsNestedInput
   course?: Prisma.CourseUpdateOneWithoutPurchaseItemsNestedInput
@@ -335,6 +354,7 @@ export type PurchaseItemUncheckedUpdateInput = {
   courseId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   membershipPlanId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutPurchaseItemNestedInput
 }
@@ -345,11 +365,13 @@ export type PurchaseItemCreateManyInput = {
   courseId?: number | null
   membershipPlanId?: number | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
 }
 
 export type PurchaseItemUpdateManyMutationInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -359,6 +381,7 @@ export type PurchaseItemUncheckedUpdateManyInput = {
   courseId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   membershipPlanId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -378,6 +401,7 @@ export type PurchaseItemCountOrderByAggregateInput = {
   courseId?: Prisma.SortOrder
   membershipPlanId?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  membershipDurationDays?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -387,6 +411,7 @@ export type PurchaseItemAvgOrderByAggregateInput = {
   courseId?: Prisma.SortOrder
   membershipPlanId?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  membershipDurationDays?: Prisma.SortOrder
 }
 
 export type PurchaseItemMaxOrderByAggregateInput = {
@@ -395,6 +420,7 @@ export type PurchaseItemMaxOrderByAggregateInput = {
   courseId?: Prisma.SortOrder
   membershipPlanId?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  membershipDurationDays?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -404,6 +430,7 @@ export type PurchaseItemMinOrderByAggregateInput = {
   courseId?: Prisma.SortOrder
   membershipPlanId?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  membershipDurationDays?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -413,6 +440,7 @@ export type PurchaseItemSumOrderByAggregateInput = {
   courseId?: Prisma.SortOrder
   membershipPlanId?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  membershipDurationDays?: Prisma.SortOrder
 }
 
 export type PurchaseItemScalarRelationFilter = {
@@ -562,6 +590,7 @@ export type PurchaseItemUpdateOneRequiredWithoutSubscriptionNestedInput = {
 
 export type PurchaseItemCreateWithoutCourseInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
   purchase: Prisma.PurchaseCreateNestedOneWithoutItemsInput
   membershipPlan?: Prisma.MembershipPlanCreateNestedOneWithoutPurchaseItemsInput
@@ -573,6 +602,7 @@ export type PurchaseItemUncheckedCreateWithoutCourseInput = {
   purchaseId: number
   membershipPlanId?: number | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutPurchaseItemInput
 }
@@ -612,11 +642,13 @@ export type PurchaseItemScalarWhereInput = {
   courseId?: Prisma.IntNullableFilter<"PurchaseItem"> | number | null
   membershipPlanId?: Prisma.IntNullableFilter<"PurchaseItem"> | number | null
   unitPrice?: Prisma.DecimalFilter<"PurchaseItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.IntNullableFilter<"PurchaseItem"> | number | null
   createdAt?: Prisma.DateTimeFilter<"PurchaseItem"> | Date | string
 }
 
 export type PurchaseItemCreateWithoutMembershipPlanInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
   purchase: Prisma.PurchaseCreateNestedOneWithoutItemsInput
   course?: Prisma.CourseCreateNestedOneWithoutPurchaseItemsInput
@@ -628,6 +660,7 @@ export type PurchaseItemUncheckedCreateWithoutMembershipPlanInput = {
   purchaseId: number
   courseId?: number | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutPurchaseItemInput
 }
@@ -660,6 +693,7 @@ export type PurchaseItemUpdateManyWithWhereWithoutMembershipPlanInput = {
 
 export type PurchaseItemCreateWithoutPurchaseInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
   course?: Prisma.CourseCreateNestedOneWithoutPurchaseItemsInput
   membershipPlan?: Prisma.MembershipPlanCreateNestedOneWithoutPurchaseItemsInput
@@ -671,6 +705,7 @@ export type PurchaseItemUncheckedCreateWithoutPurchaseInput = {
   courseId?: number | null
   membershipPlanId?: number | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
   subscription?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutPurchaseItemInput
 }
@@ -703,6 +738,7 @@ export type PurchaseItemUpdateManyWithWhereWithoutPurchaseInput = {
 
 export type PurchaseItemCreateWithoutSubscriptionInput = {
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
   purchase: Prisma.PurchaseCreateNestedOneWithoutItemsInput
   course?: Prisma.CourseCreateNestedOneWithoutPurchaseItemsInput
@@ -715,6 +751,7 @@ export type PurchaseItemUncheckedCreateWithoutSubscriptionInput = {
   courseId?: number | null
   membershipPlanId?: number | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
 }
 
@@ -736,6 +773,7 @@ export type PurchaseItemUpdateToOneWithWhereWithoutSubscriptionInput = {
 
 export type PurchaseItemUpdateWithoutSubscriptionInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   purchase?: Prisma.PurchaseUpdateOneRequiredWithoutItemsNestedInput
   course?: Prisma.CourseUpdateOneWithoutPurchaseItemsNestedInput
@@ -748,6 +786,7 @@ export type PurchaseItemUncheckedUpdateWithoutSubscriptionInput = {
   courseId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   membershipPlanId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -756,11 +795,13 @@ export type PurchaseItemCreateManyCourseInput = {
   purchaseId: number
   membershipPlanId?: number | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
 }
 
 export type PurchaseItemUpdateWithoutCourseInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   purchase?: Prisma.PurchaseUpdateOneRequiredWithoutItemsNestedInput
   membershipPlan?: Prisma.MembershipPlanUpdateOneWithoutPurchaseItemsNestedInput
@@ -772,6 +813,7 @@ export type PurchaseItemUncheckedUpdateWithoutCourseInput = {
   purchaseId?: Prisma.IntFieldUpdateOperationsInput | number
   membershipPlanId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutPurchaseItemNestedInput
 }
@@ -781,6 +823,7 @@ export type PurchaseItemUncheckedUpdateManyWithoutCourseInput = {
   purchaseId?: Prisma.IntFieldUpdateOperationsInput | number
   membershipPlanId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -789,11 +832,13 @@ export type PurchaseItemCreateManyMembershipPlanInput = {
   purchaseId: number
   courseId?: number | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
 }
 
 export type PurchaseItemUpdateWithoutMembershipPlanInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   purchase?: Prisma.PurchaseUpdateOneRequiredWithoutItemsNestedInput
   course?: Prisma.CourseUpdateOneWithoutPurchaseItemsNestedInput
@@ -805,6 +850,7 @@ export type PurchaseItemUncheckedUpdateWithoutMembershipPlanInput = {
   purchaseId?: Prisma.IntFieldUpdateOperationsInput | number
   courseId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutPurchaseItemNestedInput
 }
@@ -814,6 +860,7 @@ export type PurchaseItemUncheckedUpdateManyWithoutMembershipPlanInput = {
   purchaseId?: Prisma.IntFieldUpdateOperationsInput | number
   courseId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -822,11 +869,13 @@ export type PurchaseItemCreateManyPurchaseInput = {
   courseId?: number | null
   membershipPlanId?: number | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: number | null
   createdAt?: Date | string
 }
 
 export type PurchaseItemUpdateWithoutPurchaseInput = {
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneWithoutPurchaseItemsNestedInput
   membershipPlan?: Prisma.MembershipPlanUpdateOneWithoutPurchaseItemsNestedInput
@@ -838,6 +887,7 @@ export type PurchaseItemUncheckedUpdateWithoutPurchaseInput = {
   courseId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   membershipPlanId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscription?: Prisma.SubscriptionUncheckedUpdateOneWithoutPurchaseItemNestedInput
 }
@@ -847,6 +897,7 @@ export type PurchaseItemUncheckedUpdateManyWithoutPurchaseInput = {
   courseId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   membershipPlanId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  membershipDurationDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -858,6 +909,7 @@ export type PurchaseItemSelect<ExtArgs extends runtime.Types.Extensions.Internal
   courseId?: boolean
   membershipPlanId?: boolean
   unitPrice?: boolean
+  membershipDurationDays?: boolean
   createdAt?: boolean
   purchase?: boolean | Prisma.PurchaseDefaultArgs<ExtArgs>
   course?: boolean | Prisma.PurchaseItem$courseArgs<ExtArgs>
@@ -871,6 +923,7 @@ export type PurchaseItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   courseId?: boolean
   membershipPlanId?: boolean
   unitPrice?: boolean
+  membershipDurationDays?: boolean
   createdAt?: boolean
   purchase?: boolean | Prisma.PurchaseDefaultArgs<ExtArgs>
   course?: boolean | Prisma.PurchaseItem$courseArgs<ExtArgs>
@@ -883,6 +936,7 @@ export type PurchaseItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   courseId?: boolean
   membershipPlanId?: boolean
   unitPrice?: boolean
+  membershipDurationDays?: boolean
   createdAt?: boolean
   purchase?: boolean | Prisma.PurchaseDefaultArgs<ExtArgs>
   course?: boolean | Prisma.PurchaseItem$courseArgs<ExtArgs>
@@ -895,10 +949,11 @@ export type PurchaseItemSelectScalar = {
   courseId?: boolean
   membershipPlanId?: boolean
   unitPrice?: boolean
+  membershipDurationDays?: boolean
   createdAt?: boolean
 }
 
-export type PurchaseItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "purchaseId" | "courseId" | "membershipPlanId" | "unitPrice" | "createdAt", ExtArgs["result"]["purchaseItem"]>
+export type PurchaseItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "purchaseId" | "courseId" | "membershipPlanId" | "unitPrice" | "membershipDurationDays" | "createdAt", ExtArgs["result"]["purchaseItem"]>
 export type PurchaseItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   purchase?: boolean | Prisma.PurchaseDefaultArgs<ExtArgs>
   course?: boolean | Prisma.PurchaseItem$courseArgs<ExtArgs>
@@ -930,6 +985,7 @@ export type $PurchaseItemPayload<ExtArgs extends runtime.Types.Extensions.Intern
     courseId: number | null
     membershipPlanId: number | null
     unitPrice: runtime.Decimal
+    membershipDurationDays: number | null
     createdAt: Date
   }, ExtArgs["result"]["purchaseItem"]>
   composites: {}
@@ -1363,6 +1419,7 @@ export interface PurchaseItemFieldRefs {
   readonly courseId: Prisma.FieldRef<"PurchaseItem", 'Int'>
   readonly membershipPlanId: Prisma.FieldRef<"PurchaseItem", 'Int'>
   readonly unitPrice: Prisma.FieldRef<"PurchaseItem", 'Decimal'>
+  readonly membershipDurationDays: Prisma.FieldRef<"PurchaseItem", 'Int'>
   readonly createdAt: Prisma.FieldRef<"PurchaseItem", 'DateTime'>
 }
     

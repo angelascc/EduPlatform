@@ -4,9 +4,12 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+import { pageOptions, paginated } from '../common/pagination';
+import type { FindCategoriesQueryDto } from './dto/find-categories-query.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
+import { visibleCategoryWhere } from './category-visibility';
 
 @Injectable()
 export class CategoriesService {
@@ -23,7 +26,7 @@ export class CategoriesService {
       throw new ConflictException('Category name or slug already exists');
     }
 
-    if (dto.parentId !== undefined) {
+    if (dto.parentId !== undefined && dto.parentId !== null) {
       const parent = await this.prisma.category.findUnique({
         where: { id: dto.parentId },
       });
@@ -44,26 +47,37 @@ export class CategoriesService {
     });
   }
 
-  async findAll(includeInactive = false) {
-    return this.prisma.category.findMany({
-      where: includeInactive ? {} : { isActive: true },
-      include: {
-        parent: true,
-        children: {
-          where: includeInactive ? {} : { isActive: true },
+  async findAll(query: FindCategoriesQueryDto, includeInactive = false) {
+    const where = includeInactive ? {} : visibleCategoryWhere;
+    const [data, total] = await this.prisma.$transaction(
+      [
+        this.prisma.category.findMany({
+          where,
+          include: {
+            parent: true,
+            children: {
+              where,
+              orderBy: { name: 'asc' },
+            },
+          },
           orderBy: { name: 'asc' },
-        },
-      },
-      orderBy: { name: 'asc' },
-    });
+          ...pageOptions(query),
+        }),
+        this.prisma.category.count({ where }),
+      ],
+      { isolationLevel: 'RepeatableRead' },
+    );
+    return paginated(data, total, query);
   }
 
-  async findOne(id: number) {
+  async findOne(id: number, includeInactive = false) {
+    const where = includeInactive ? {} : visibleCategoryWhere;
     const category = await this.prisma.category.findUnique({
-      where: { id },
+      where: { id, ...where },
       include: {
         parent: true,
         children: {
+          where,
           orderBy: { name: 'asc' },
         },
       },
@@ -77,7 +91,7 @@ export class CategoriesService {
   }
 
   async update(id: number, dto: UpdateCategoryDto) {
-    const category = await this.findOne(id);
+    const category = await this.findOne(id, true);
 
     if (dto.name || dto.slug) {
       const existing = await this.prisma.category.findFirst({
@@ -95,7 +109,7 @@ export class CategoriesService {
       }
     }
 
-    if (dto.parentId !== undefined) {
+    if (dto.parentId !== undefined && dto.parentId !== null) {
       if (dto.parentId === id) {
         throw new BadRequestException(
           'A category cannot be its own parent',
@@ -130,7 +144,7 @@ export class CategoriesService {
   }
 
   async deactivate(id: number) {
-    await this.findOne(id);
+    await this.findOne(id, true);
 
     return this.prisma.category.update({
       where: { id },
@@ -139,7 +153,7 @@ export class CategoriesService {
   }
 
   async activate(id: number) {
-    await this.findOne(id);
+    await this.findOne(id, true);
 
     return this.prisma.category.update({
       where: { id },

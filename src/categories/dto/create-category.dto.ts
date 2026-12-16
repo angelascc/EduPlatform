@@ -8,6 +8,7 @@ import {
   MaxLength,
   MinLength,
   Min,
+  ValidateIf,
 } from 'class-validator';
 
 export class CreateCategoryDto {
@@ -27,14 +28,14 @@ export class CreateCategoryDto {
   @IsOptional()
   @IsString()
   @MaxLength(500)
-  description?: string;
+  description?: string | null;
 
-  @IsOptional()
+  @ValidateIf((_, value: unknown) => value !== undefined)
   @IsBoolean()
   isActive?: boolean;
 
   @IsOptional()
   @IsInt()
   @Min(1)
-  parentId?: number;
+  parentId?: number | null;
 }

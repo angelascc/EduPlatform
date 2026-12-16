@@ -2,10 +2,10 @@ import {
   IsBoolean,
   IsEnum,
   IsNotEmpty,
-  IsOptional,
   IsString,
   IsUrl,
   MaxLength,
+  ValidateIf,
 } from 'class-validator';
 
 import { LessonResourceType } from '../../generated/client';
@@ -24,7 +24,7 @@ export class CreateLessonResourceDto {
   @IsEnum(LessonResourceType)
   type: LessonResourceType;
 
-  @IsOptional()
+  @ValidateIf((_, value: unknown) => value !== undefined)
   @IsBoolean()
   downloadable?: boolean;
 }

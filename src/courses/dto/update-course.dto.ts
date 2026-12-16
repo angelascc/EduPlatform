@@ -1,20 +1,12 @@
-
 import { PartialType } from '@nestjs/mapped-types';
-import {
-  IsEnum,
-  IsOptional,
-} from 'class-validator';
-
+import { IsEnum, ValidateIf } from 'class-validator';
+import { CourseStatus } from '../../generated/enums';
 import { CreateCourseDto } from './create-course.dto';
 
-enum CourseStatus {
-  DRAFT = 'DRAFT',
-  PUBLISHED = 'PUBLISHED',
-  ARCHIVED = 'ARCHIVED',
-}
-
-export class UpdateCourseDto extends PartialType(CreateCourseDto) {
-  @IsOptional()
+export class UpdateCourseDto extends PartialType(CreateCourseDto, {
+  skipNullProperties: false,
+}) {
+  @ValidateIf((_, value: unknown) => value !== undefined)
   @IsEnum(CourseStatus)
   status?: CourseStatus;
 }

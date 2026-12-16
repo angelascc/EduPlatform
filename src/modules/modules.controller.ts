@@ -7,12 +7,14 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 
 import { OptionalAuth } from '@thallesp/nestjs-better-auth';
 
 import { ModulesService } from './modules.service';
+import { FindModulesQueryDto } from './dto/find-modules-query.dto';
 import { CreateModuleDto } from './dto/create-module.dto';
 import { UpdateModuleDto } from './dto/update-module.dto';
 
@@ -30,9 +32,10 @@ export class ModulesController {
   @OptionalAuth()
   findAll(
     @Param('courseId', ParseIntPipe) courseId: number,
+    @Query() query: FindModulesQueryDto,
     @CurrentUserDecorator() currentUser: CurrentUser | undefined,
   ) {
-    return this.modulesService.findAll(courseId, currentUser);
+    return this.modulesService.findAll(courseId, query, currentUser);
   }
 
   // Create a module
