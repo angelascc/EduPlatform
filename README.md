@@ -148,6 +148,27 @@ Para cambiar roles, gestionar bloqueos y revocar sesiones, usa `adminClient` de 
 
 Para crear una cuenta desde el frontend, llama a `authClient.admin.createUser({ name, email, password, role })` con la sesión del administrador. Configura `adminClient` con los mismos roles del servidor para que el SDK reconozca `teacher`. Si usas `fetch`, envía el mismo cuerpo como JSON con `credentials: 'include'`. El formulario puede mostrarse según los roles de `GET /api/users/me`. Better Auth aplica el permiso en el servidor y devuelve `401` sin sesión o `403` cuando la cuenta autenticada carece del permiso. El registro público asigna el rol `user`.
 
+## Restablecimiento de contraseña con Resend
+
+En el archivo `.env` de la raíz del backend, agrega los valores de Resend junto a la configuración de Better Auth. Usa este ejemplo para desarrollo local y reemplaza la clave y el remitente por los tuyos.
+
+```dotenv
+RESEND_API_KEY=re_tu_clave_de_envio
+MAIL_FROM="EduPlatform <cuentas@tu-dominio.com>"
+BETTER_AUTH_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:3001
+```
+
+Usa una clave con permiso de envío y un remitente de un dominio verificado en Resend. En producción, `BETTER_AUTH_URL` debe ser la URL pública del backend y `FRONTEND_URL`, el origen del frontend. Reinicia el backend después de editar `.env`. Si `RESEND_API_KEY` y `MAIL_FROM` están vacías, el envío queda deshabilitado. Si solo completas una, el backend indica el error al arrancar.
+
+Para probar el flujo desde el frontend, usa una cuenta existente a cuyo correo tengas acceso.
+
+1. Llama a `authClient.requestPasswordReset({ email, redirectTo })`. Usa como `redirectTo` la URL de la página de restablecimiento del frontend, por ejemplo `http://localhost:3001/reset-password`.
+2. Abre el enlace que llega por correo. Better Auth valida el enlace y redirige a esa página con `token` en la URL.
+3. Lee el token de la URL y envíalo con la nueva contraseña mediante `authClient.resetPassword({ token, newPassword })`.
+
+Resend se usa para restablecer contraseñas. Los avisos de pagos, suscripciones y certificados se consultan en las notificaciones internas de la aplicación.
+
 ## Módulos de EduPlatform
 
 La API usa el prefijo `/api` y la sesión de Better Auth. Para preparar la base de datos y regenerar el cliente Prisma:

@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
 import type { OnApplicationShutdown } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { Mailer, MailModule, ResendTransport } from '@nestjs/mail';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
-import { auth, closeAuthDatabase } from './auth/auth';
+import { createAuth, closeAuthDatabase } from './auth/auth';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { CategoriesModule } from './categories/categories.module';
@@ -23,13 +24,32 @@ import { CommercialHistoryModule } from './commercial-history/commercial-history
 import { ReportsModule } from './reports/reports.module';
 import { AdminDashboardModule } from './admin-dashboard/admin-dashboard.module';
 
+const resendApiKey = process.env.RESEND_API_KEY?.trim();
+const mailFrom = process.env.MAIL_FROM?.trim();
+if (Boolean(resendApiKey) !== Boolean(mailFrom)) {
+  throw new Error(
+    'Configura RESEND_API_KEY y MAIL_FROM para habilitar Resend.',
+  );
+}
+const resendMail =
+  resendApiKey && mailFrom
+    ? MailModule.forRoot({
+        from: mailFrom,
+        transport: new ResendTransport({ apiKey: resendApiKey }),
+      })
+    : undefined;
+
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
     }),
-    AuthModule.forRoot({ auth }),
+    AuthModule.forRootAsync({
+      imports: resendMail ? [resendMail] : [],
+      inject: resendMail ? [Mailer] : [],
+      useFactory: (mailer?: Mailer) => ({ auth: createAuth(mailer) }),
+    }),
     PrismaModule,
     UsersModule,
     CategoriesModule,
