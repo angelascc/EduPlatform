@@ -1,0 +1,1 @@
+ALTER TYPE "LessonResourceType" ADD VALUE IF NOT EXISTS 'IMAGE';

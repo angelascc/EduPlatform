@@ -16,7 +16,7 @@ export const purchaseItems = {
   items: {
     orderBy: { id: 'asc' },
     include: {
-      course: { select: { id: true, title: true, slug: true } },
+      course: { select: { id: true, title: true, slug: true, imageUrl: true } },
       membershipPlan: { select: { id: true, name: true } },
     },
   },
@@ -133,7 +133,20 @@ export class PurchasesService {
     const [data, total] = await this.prisma.$transaction([
       this.prisma.purchase.findMany({
         where,
-        include: purchaseItems,
+        include: {
+          ...purchaseItems,
+          payments: {
+            select: {
+              id: true,
+              provider: true,
+              amount: true,
+              paidAt: true,
+              createdAt: true,
+              status: true,
+            },
+            orderBy: { id: 'desc' },
+          },
+        },
         orderBy: { id: 'desc' },
         ...pageOptions(query),
       }),

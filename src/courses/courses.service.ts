@@ -369,12 +369,7 @@ export class CoursesService {
     return course;
   }
 
-  // Update a course.
-  async update(
-    id: number,
-    dto: UpdateCourseDto,
-    currentUser: CurrentUser,
-  ) {
+  async editableCourse(id: number, currentUser: CurrentUser) {
     if (!['admin', 'teacher'].includes(currentUser.role)) {
       throw new ForbiddenException(
         'No tienes permisos para modificar cursos',
@@ -400,6 +395,17 @@ export class CoursesService {
         'No puedes modificar cursos de otros profesores',
       );
     }
+
+    return course;
+  }
+
+  // Update a course.
+  async update(
+    id: number,
+    dto: UpdateCourseDto,
+    currentUser: CurrentUser,
+  ) {
+    await this.editableCourse(id, currentUser);
 
     if (dto.categoryIds !== undefined) {
       await this.validateCategories(dto.categoryIds);

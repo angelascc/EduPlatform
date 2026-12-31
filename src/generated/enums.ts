@@ -65,7 +65,8 @@ export const LessonResourceType = {
   DOCUMENT: 'DOCUMENT',
   AUDIO: 'AUDIO',
   LINK: 'LINK',
-  OTHER: 'OTHER'
+  OTHER: 'OTHER',
+  IMAGE: 'IMAGE'
 } as const
 
 export type LessonResourceType = (typeof LessonResourceType)[keyof typeof LessonResourceType]

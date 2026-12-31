@@ -23,6 +23,7 @@ import { CertificatesModule } from './certificates/certificates.module';
 import { CommercialHistoryModule } from './commercial-history/commercial-history.module';
 import { ReportsModule } from './reports/reports.module';
 import { AdminDashboardModule } from './admin-dashboard/admin-dashboard.module';
+import { TeacherDashboardModule } from './teacher-dashboard/teacher-dashboard.module';
 
 const resendApiKey = process.env.RESEND_API_KEY?.trim();
 const mailFrom = process.env.MAIL_FROM?.trim();
@@ -69,6 +70,7 @@ const resendMail =
     CommercialHistoryModule,
     ReportsModule,
     AdminDashboardModule,
+    TeacherDashboardModule,
   ],
 })
 export class AppModule implements OnApplicationShutdown {

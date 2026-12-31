@@ -12,7 +12,12 @@ import { PrismaService } from '../prisma/prisma.service';
 import type { CreateMembershipPlanDto } from './dto/create-membership-plan.dto';
 import type { UpdateMembershipPlanDto } from './dto/update-membership-plan.dto';
 
-const courseSelect = { id: true, title: true, slug: true } as const;
+const courseSelect = {
+  id: true,
+  title: true,
+  slug: true,
+  imageUrl: true,
+} as const;
 
 @Injectable()
 export class MembershipPlansService {

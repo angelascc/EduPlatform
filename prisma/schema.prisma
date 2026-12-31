@@ -58,6 +58,7 @@ enum LessonResourceType {
   AUDIO
   LINK
   OTHER
+  IMAGE
 }
 
 // ==========================================
@@ -67,20 +68,37 @@ enum LessonResourceType {
 model User {
   id            String   @id
   name          String
-  email         String
+  email         String   @unique
   emailVerified Boolean  @default(false)
   image         String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   role          String   @default("user")
 
-  sessions Session[]
-  accounts Account[]
+  // Personal information
+  username  String?   @unique
+  firstName String?
+  lastName  String?
+  birthday  DateTime? @db.Date
+  jobTitle  String?
+  bio       String?   @db.Text
 
+  // Social profiles
+  linkedin  String?
+  instagram String?
+  facebook  String?
+  github    String?
+
+  // Account administration
   banned     Boolean?  @default(false)
   banReason  String?
   banExpires DateTime?
 
+  // Better Auth
+  sessions Session[]
+  accounts Account[]
+
+  // Platform relations
   coursesCreated Course[]
   purchases      Purchase[]
   subscriptions  Subscription[]
@@ -89,7 +107,6 @@ model User {
   certificates   Certificate[]
   notifications  Notification[]
 
-  @@unique([email])
   @@map("user")
 }
 
@@ -190,6 +207,8 @@ model Course {
   title       String
   slug        String       @unique
   description String       @db.Text
+  imageUrl    String?      @db.Text
+  videoUrl    String?      @db.Text
   price       Decimal      @db.Decimal(10, 2)
   status      CourseStatus @default(DRAFT)
 
@@ -282,6 +301,7 @@ model LessonResource {
   url          String
   type         LessonResourceType
   downloadable Boolean            @default(false)
+  isPrimary    Boolean            @default(false)
 
   createdAt DateTime @default(now())
 

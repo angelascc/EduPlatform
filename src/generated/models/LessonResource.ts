@@ -43,6 +43,7 @@ export type LessonResourceMinAggregateOutputType = {
   url: string | null
   type: $Enums.LessonResourceType | null
   downloadable: boolean | null
+  isPrimary: boolean | null
   createdAt: Date | null
 }
 
@@ -53,6 +54,7 @@ export type LessonResourceMaxAggregateOutputType = {
   url: string | null
   type: $Enums.LessonResourceType | null
   downloadable: boolean | null
+  isPrimary: boolean | null
   createdAt: Date | null
 }
 
@@ -63,6 +65,7 @@ export type LessonResourceCountAggregateOutputType = {
   url: number
   type: number
   downloadable: number
+  isPrimary: number
   createdAt: number
   _all: number
 }
@@ -85,6 +88,7 @@ export type LessonResourceMinAggregateInputType = {
   url?: true
   type?: true
   downloadable?: true
+  isPrimary?: true
   createdAt?: true
 }
 
@@ -95,6 +99,7 @@ export type LessonResourceMaxAggregateInputType = {
   url?: true
   type?: true
   downloadable?: true
+  isPrimary?: true
   createdAt?: true
 }
 
@@ -105,6 +110,7 @@ export type LessonResourceCountAggregateInputType = {
   url?: true
   type?: true
   downloadable?: true
+  isPrimary?: true
   createdAt?: true
   _all?: true
 }
@@ -202,6 +208,7 @@ export type LessonResourceGroupByOutputType = {
   url: string
   type: $Enums.LessonResourceType
   downloadable: boolean
+  isPrimary: boolean
   createdAt: Date
   _count: LessonResourceCountAggregateOutputType | null
   _avg: LessonResourceAvgAggregateOutputType | null
@@ -235,6 +242,7 @@ export type LessonResourceWhereInput = {
   url?: Prisma.StringFilter<"LessonResource"> | string
   type?: Prisma.EnumLessonResourceTypeFilter<"LessonResource"> | $Enums.LessonResourceType
   downloadable?: Prisma.BoolFilter<"LessonResource"> | boolean
+  isPrimary?: Prisma.BoolFilter<"LessonResource"> | boolean
   createdAt?: Prisma.DateTimeFilter<"LessonResource"> | Date | string
   lesson?: Prisma.XOR<Prisma.LessonScalarRelationFilter, Prisma.LessonWhereInput>
 }
@@ -246,6 +254,7 @@ export type LessonResourceOrderByWithRelationInput = {
   url?: Prisma.SortOrder
   type?: Prisma.SortOrder
   downloadable?: Prisma.SortOrder
+  isPrimary?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   lesson?: Prisma.LessonOrderByWithRelationInput
 }
@@ -260,6 +269,7 @@ export type LessonResourceWhereUniqueInput = Prisma.AtLeast<{
   url?: Prisma.StringFilter<"LessonResource"> | string
   type?: Prisma.EnumLessonResourceTypeFilter<"LessonResource"> | $Enums.LessonResourceType
   downloadable?: Prisma.BoolFilter<"LessonResource"> | boolean
+  isPrimary?: Prisma.BoolFilter<"LessonResource"> | boolean
   createdAt?: Prisma.DateTimeFilter<"LessonResource"> | Date | string
   lesson?: Prisma.XOR<Prisma.LessonScalarRelationFilter, Prisma.LessonWhereInput>
 }, "id">
@@ -271,6 +281,7 @@ export type LessonResourceOrderByWithAggregationInput = {
   url?: Prisma.SortOrder
   type?: Prisma.SortOrder
   downloadable?: Prisma.SortOrder
+  isPrimary?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.LessonResourceCountOrderByAggregateInput
   _avg?: Prisma.LessonResourceAvgOrderByAggregateInput
@@ -289,6 +300,7 @@ export type LessonResourceScalarWhereWithAggregatesInput = {
   url?: Prisma.StringWithAggregatesFilter<"LessonResource"> | string
   type?: Prisma.EnumLessonResourceTypeWithAggregatesFilter<"LessonResource"> | $Enums.LessonResourceType
   downloadable?: Prisma.BoolWithAggregatesFilter<"LessonResource"> | boolean
+  isPrimary?: Prisma.BoolWithAggregatesFilter<"LessonResource"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LessonResource"> | Date | string
 }
 
@@ -297,6 +309,7 @@ export type LessonResourceCreateInput = {
   url: string
   type: $Enums.LessonResourceType
   downloadable?: boolean
+  isPrimary?: boolean
   createdAt?: Date | string
   lesson: Prisma.LessonCreateNestedOneWithoutResourcesInput
 }
@@ -308,6 +321,7 @@ export type LessonResourceUncheckedCreateInput = {
   url: string
   type: $Enums.LessonResourceType
   downloadable?: boolean
+  isPrimary?: boolean
   createdAt?: Date | string
 }
 
@@ -316,6 +330,7 @@ export type LessonResourceUpdateInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonResourceTypeFieldUpdateOperationsInput | $Enums.LessonResourceType
   downloadable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lesson?: Prisma.LessonUpdateOneRequiredWithoutResourcesNestedInput
 }
@@ -327,6 +342,7 @@ export type LessonResourceUncheckedUpdateInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonResourceTypeFieldUpdateOperationsInput | $Enums.LessonResourceType
   downloadable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -337,6 +353,7 @@ export type LessonResourceCreateManyInput = {
   url: string
   type: $Enums.LessonResourceType
   downloadable?: boolean
+  isPrimary?: boolean
   createdAt?: Date | string
 }
 
@@ -345,6 +362,7 @@ export type LessonResourceUpdateManyMutationInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonResourceTypeFieldUpdateOperationsInput | $Enums.LessonResourceType
   downloadable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -355,6 +373,7 @@ export type LessonResourceUncheckedUpdateManyInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonResourceTypeFieldUpdateOperationsInput | $Enums.LessonResourceType
   downloadable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -375,6 +394,7 @@ export type LessonResourceCountOrderByAggregateInput = {
   url?: Prisma.SortOrder
   type?: Prisma.SortOrder
   downloadable?: Prisma.SortOrder
+  isPrimary?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -390,6 +410,7 @@ export type LessonResourceMaxOrderByAggregateInput = {
   url?: Prisma.SortOrder
   type?: Prisma.SortOrder
   downloadable?: Prisma.SortOrder
+  isPrimary?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -400,6 +421,7 @@ export type LessonResourceMinOrderByAggregateInput = {
   url?: Prisma.SortOrder
   type?: Prisma.SortOrder
   downloadable?: Prisma.SortOrder
+  isPrimary?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -459,6 +481,7 @@ export type LessonResourceCreateWithoutLessonInput = {
   url: string
   type: $Enums.LessonResourceType
   downloadable?: boolean
+  isPrimary?: boolean
   createdAt?: Date | string
 }
 
@@ -468,6 +491,7 @@ export type LessonResourceUncheckedCreateWithoutLessonInput = {
   url: string
   type: $Enums.LessonResourceType
   downloadable?: boolean
+  isPrimary?: boolean
   createdAt?: Date | string
 }
 
@@ -507,6 +531,7 @@ export type LessonResourceScalarWhereInput = {
   url?: Prisma.StringFilter<"LessonResource"> | string
   type?: Prisma.EnumLessonResourceTypeFilter<"LessonResource"> | $Enums.LessonResourceType
   downloadable?: Prisma.BoolFilter<"LessonResource"> | boolean
+  isPrimary?: Prisma.BoolFilter<"LessonResource"> | boolean
   createdAt?: Prisma.DateTimeFilter<"LessonResource"> | Date | string
 }
 
@@ -516,6 +541,7 @@ export type LessonResourceCreateManyLessonInput = {
   url: string
   type: $Enums.LessonResourceType
   downloadable?: boolean
+  isPrimary?: boolean
   createdAt?: Date | string
 }
 
@@ -524,6 +550,7 @@ export type LessonResourceUpdateWithoutLessonInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonResourceTypeFieldUpdateOperationsInput | $Enums.LessonResourceType
   downloadable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -533,6 +560,7 @@ export type LessonResourceUncheckedUpdateWithoutLessonInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonResourceTypeFieldUpdateOperationsInput | $Enums.LessonResourceType
   downloadable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -542,6 +570,7 @@ export type LessonResourceUncheckedUpdateManyWithoutLessonInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonResourceTypeFieldUpdateOperationsInput | $Enums.LessonResourceType
   downloadable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -554,6 +583,7 @@ export type LessonResourceSelect<ExtArgs extends runtime.Types.Extensions.Intern
   url?: boolean
   type?: boolean
   downloadable?: boolean
+  isPrimary?: boolean
   createdAt?: boolean
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lessonResource"]>
@@ -565,6 +595,7 @@ export type LessonResourceSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   url?: boolean
   type?: boolean
   downloadable?: boolean
+  isPrimary?: boolean
   createdAt?: boolean
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lessonResource"]>
@@ -576,6 +607,7 @@ export type LessonResourceSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   url?: boolean
   type?: boolean
   downloadable?: boolean
+  isPrimary?: boolean
   createdAt?: boolean
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lessonResource"]>
@@ -587,10 +619,11 @@ export type LessonResourceSelectScalar = {
   url?: boolean
   type?: boolean
   downloadable?: boolean
+  isPrimary?: boolean
   createdAt?: boolean
 }
 
-export type LessonResourceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lessonId" | "name" | "url" | "type" | "downloadable" | "createdAt", ExtArgs["result"]["lessonResource"]>
+export type LessonResourceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lessonId" | "name" | "url" | "type" | "downloadable" | "isPrimary" | "createdAt", ExtArgs["result"]["lessonResource"]>
 export type LessonResourceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
 }
@@ -613,6 +646,7 @@ export type $LessonResourcePayload<ExtArgs extends runtime.Types.Extensions.Inte
     url: string
     type: $Enums.LessonResourceType
     downloadable: boolean
+    isPrimary: boolean
     createdAt: Date
   }, ExtArgs["result"]["lessonResource"]>
   composites: {}
@@ -1044,6 +1078,7 @@ export interface LessonResourceFieldRefs {
   readonly url: Prisma.FieldRef<"LessonResource", 'String'>
   readonly type: Prisma.FieldRef<"LessonResource", 'LessonResourceType'>
   readonly downloadable: Prisma.FieldRef<"LessonResource", 'Boolean'>
+  readonly isPrimary: Prisma.FieldRef<"LessonResource", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"LessonResource", 'DateTime'>
 }
     

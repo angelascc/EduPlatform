@@ -1,8 +1,11 @@
 import {
   Controller,
+  Req,
+  Res,
   Get,
   Post,
   Patch,
+  Put,
   Delete,
   Body,
   Param,
@@ -24,11 +27,62 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 
 import type { CurrentUser as CurrentUserType } from '../auth/interfaces/current-user.interface';
 
+import type { Request, Response } from 'express';
+import { fileRoot } from './lesson-files';
+
 @Controller()
 export class LessonResourcesController {
   constructor(
     private readonly lessonResourcesService: LessonResourcesService,
   ) {}
+
+  @Post('lessons/:lessonId/file')
+  @UseGuards(RolesGuard)
+  @Roles('teacher', 'admin')
+  uploadFile(
+    @Param('lessonId', ParseIntPipe) lessonId: number,
+    @Req() request: Request,
+    @CurrentUser() user: CurrentUserType,
+  ) {
+    return this.lessonResourcesService.uploadFile(lessonId, request, user);
+  }
+
+  @Post('lessons/:lessonId/video')
+  @UseGuards(RolesGuard)
+  @Roles('teacher', 'admin')
+  uploadVideo(
+    @Param('lessonId', ParseIntPipe) lessonId: number,
+    @Req() request: Request,
+    @CurrentUser() user: CurrentUserType,
+  ) {
+    return this.lessonResourcesService.uploadFile(
+      lessonId,
+      request,
+      user,
+      true,
+    );
+  }
+
+  @Get(['lessons/:lessonId/videos/:file', 'lessons/:lessonId/files/:file'])
+  async serveFile(
+    @Param('lessonId', ParseIntPipe) lessonId: number,
+    @Param('file') file: string,
+    @CurrentUser() user: CurrentUserType,
+    @Res() response: Response,
+  ) {
+    const resource = await this.lessonResourcesService.checkFile(
+      lessonId,
+      file,
+      user,
+    );
+    if (resource.type === 'DOCUMENT' || resource.type === 'OTHER')
+      response.attachment(file);
+    response.set({
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    response.sendFile(lessonId + '/' + file, { root: fileRoot });
+  }
 
   @Get('lessons/:lessonId/resources')
   @OptionalAuth()
@@ -46,10 +100,7 @@ export class LessonResourcesController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() currentUser?: CurrentUserType,
   ) {
-    return this.lessonResourcesService.findOne(
-      id,
-      currentUser,
-    );
+    return this.lessonResourcesService.findOne(id, currentUser);
   }
 
   @Post('lessons/:lessonId/resources')
@@ -57,14 +108,28 @@ export class LessonResourcesController {
   @Roles('teacher', 'admin')
   create(
     @Param('lessonId', ParseIntPipe) lessonId: number,
-    @Body() data: CreateLessonResourceDto,
+    @Query() data: CreateLessonResourceDto,
+    @Req() request: Request,
     @CurrentUser() currentUser: CurrentUserType,
   ) {
     return this.lessonResourcesService.create(
       lessonId,
       data,
       currentUser,
+      request,
     );
+  }
+
+  @Put('lesson-resources/:id/file')
+  @UseGuards(RolesGuard)
+  @Roles('teacher', 'admin')
+  replaceFile(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() data: CreateLessonResourceDto,
+    @Req() request: Request,
+    @CurrentUser() user: CurrentUserType,
+  ) {
+    return this.lessonResourcesService.update(id, data, user, request);
   }
 
   @Patch('lesson-resources/:id')
@@ -75,11 +140,7 @@ export class LessonResourcesController {
     @Body() data: UpdateLessonResourceDto,
     @CurrentUser() currentUser: CurrentUserType,
   ) {
-    return this.lessonResourcesService.update(
-      id,
-      data,
-      currentUser,
-    );
+    return this.lessonResourcesService.update(id, data, currentUser);
   }
 
   @Delete('lesson-resources/:id')
@@ -89,9 +150,6 @@ export class LessonResourcesController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() currentUser: CurrentUserType,
   ) {
-    return this.lessonResourcesService.remove(
-      id,
-      currentUser,
-    );
+    return this.lessonResourcesService.remove(id, currentUser);
   }
 }

@@ -100,6 +100,16 @@ export const UserScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   role: 'role',
+  username: 'username',
+  firstName: 'firstName',
+  lastName: 'lastName',
+  birthday: 'birthday',
+  jobTitle: 'jobTitle',
+  bio: 'bio',
+  linkedin: 'linkedin',
+  instagram: 'instagram',
+  facebook: 'facebook',
+  github: 'github',
   banned: 'banned',
   banReason: 'banReason',
   banExpires: 'banExpires'
@@ -174,6 +184,8 @@ export const CourseScalarFieldEnum = {
   title: 'title',
   slug: 'slug',
   description: 'description',
+  imageUrl: 'imageUrl',
+  videoUrl: 'videoUrl',
   price: 'price',
   status: 'status',
   createdAt: 'createdAt',
@@ -223,6 +235,7 @@ export const LessonResourceScalarFieldEnum = {
   url: 'url',
   type: 'type',
   downloadable: 'downloadable',
+  isPrimary: 'isPrimary',
   createdAt: 'createdAt'
 } as const
 

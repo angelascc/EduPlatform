@@ -77,6 +77,7 @@ export class LessonsService {
     const lesson = await this.prisma.lesson.findUnique({
       where: { id },
       include: {
+        resources: { where: { isPrimary: true }, take: 1 },
         module: {
           select: {
             courseId: true,
@@ -101,7 +102,8 @@ export class LessonsService {
       );
     }
 
-    return lesson;
+    const { resources, ...detail } = lesson;
+    return { ...detail, file: resources[0] ?? null };
   }
 
   // Create a lesson

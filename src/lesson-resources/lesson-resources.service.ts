@@ -1,3 +1,5 @@
+import type { Request } from 'express';
+import { storeFile, fileUrl, discardFile, validFileName } from './lesson-files';
 import {
   ForbiddenException,
   Injectable,
@@ -24,6 +26,78 @@ export class LessonResourcesService {
     private readonly accessService: AccessService,
   ) {}
 
+  async uploadFile(
+    lessonId: number,
+    request: Request,
+    user: CurrentUser,
+    videoOnly = false,
+  ) {
+    const lesson = await this.findLesson(lessonId);
+    await this.validateOwnership(
+      lesson.module.courseId,
+      lesson.module.course.createdBy,
+      user,
+    );
+    const current = await this.prisma.lessonResource.findFirst({
+      where: { lessonId, isPrimary: true },
+    });
+    return this.saveFile(
+      lessonId,
+      request,
+      current ? {} : { name: lesson.title, downloadable: false },
+      current,
+      videoOnly ? 'video' : 'main',
+    );
+  }
+
+  private async saveFile(
+    lessonId: number,
+    request: Request,
+    data: UpdateLessonResourceDto,
+    current?: { id: number; url: string } | null,
+    mode: 'video' | 'main' | 'resource' = 'resource',
+  ) {
+    const file = await storeFile(request, lessonId, mode);
+    const primary = mode !== 'resource' ? { isPrimary: true } : {};
+    try {
+      if (current) {
+        const saved = await this.prisma.lessonResource.update({
+          where: {
+            id: current.id,
+            url: current.url,
+            isPrimary: mode !== 'resource',
+          },
+          data: { ...data, ...file, ...primary },
+        });
+        await discardFile(lessonId, current.url);
+        return saved;
+      }
+      return await this.prisma.lessonResource.create({
+        data: {
+          lessonId,
+          name: data.name!,
+          downloadable: data.downloadable ?? false,
+          ...file,
+          ...primary,
+        },
+      });
+    } catch (error) {
+      await discardFile(lessonId, file.url);
+      throw error;
+    }
+  }
+
+  async checkFile(lessonId: number, file: string, user: CurrentUser) {
+    if (!validFileName(file)) throw new NotFoundException();
+    const lesson = await this.findLesson(lessonId);
+    await this.validateAccess(lesson.module.courseId, user);
+    const resource = await this.prisma.lessonResource.findFirst({
+      where: { lessonId, url: fileUrl(lessonId, file) },
+    });
+    if (!resource) throw new NotFoundException();
+    return resource;
+  }
+
   async findAll(
     lessonId: number,
     query: FindLessonResourcesQueryDto,
@@ -33,7 +107,7 @@ export class LessonResourcesService {
 
     await this.validateAccess(lesson.module.courseId, currentUser);
 
-    const where = { lessonId };
+    const where = { lessonId, isPrimary: false };
     const [data, total] = await this.prisma.$transaction(
       [
         this.prisma.lessonResource.findMany({
@@ -50,7 +124,7 @@ export class LessonResourcesService {
 
   async findOne(id: number, currentUser?: CurrentUser) {
     const resource = await this.prisma.lessonResource.findUnique({
-      where: { id },
+      where: { id, isPrimary: false },
       include: {
         lesson: {
           select: {
@@ -68,10 +142,7 @@ export class LessonResourcesService {
       throw new NotFoundException('Lesson resource not found');
     }
 
-    await this.validateAccess(
-      resource.lesson.module.courseId,
-      currentUser,
-    );
+    await this.validateAccess(resource.lesson.module.courseId, currentUser);
 
     return resource;
   }
@@ -80,6 +151,7 @@ export class LessonResourcesService {
     lessonId: number,
     data: CreateLessonResourceDto,
     currentUser: CurrentUser,
+    request: Request,
   ) {
     const lesson = await this.findLesson(lessonId);
 
@@ -89,18 +161,14 @@ export class LessonResourcesService {
       currentUser,
     );
 
-    return this.prisma.lessonResource.create({
-      data: {
-        ...data,
-        lessonId,
-      },
-    });
+    return this.saveFile(lessonId, request, data);
   }
 
   async update(
     id: number,
     data: UpdateLessonResourceDto,
     currentUser: CurrentUser,
+    request?: Request,
   ) {
     const resource = await this.findResourceForManagement(id);
 
@@ -110,8 +178,10 @@ export class LessonResourcesService {
       currentUser,
     );
 
+    if (request)
+      return this.saveFile(resource.lessonId, request, data, resource);
     return this.prisma.lessonResource.update({
-      where: { id },
+      where: { id, isPrimary: false },
       data,
     });
   }
@@ -125,15 +195,18 @@ export class LessonResourcesService {
       currentUser,
     );
 
-    return this.prisma.lessonResource.delete({
-      where: { id },
+    const deleted = await this.prisma.lessonResource.delete({
+      where: { id, isPrimary: false },
     });
+    await discardFile(deleted.lessonId, deleted.url);
+    return deleted;
   }
 
   private async findLesson(lessonId: number) {
     const lesson = await this.prisma.lesson.findUnique({
       where: { id: lessonId },
       select: {
+        title: true,
         id: true,
         module: {
           select: {
@@ -157,9 +230,11 @@ export class LessonResourcesService {
 
   private async findResourceForManagement(id: number) {
     const resource = await this.prisma.lessonResource.findUnique({
-      where: { id },
+      where: { id, isPrimary: false },
       select: {
         id: true,
+        lessonId: true,
+        url: true,
         lesson: {
           select: {
             module: {
@@ -184,10 +259,7 @@ export class LessonResourcesService {
     return resource;
   }
 
-  private async validateAccess(
-    courseId: number,
-    currentUser?: CurrentUser,
-  ) {
+  private async validateAccess(courseId: number, currentUser?: CurrentUser) {
     const hasAccess = await this.accessService.hasCourseAccess(
       courseId,
       currentUser?.id,
@@ -208,8 +280,7 @@ export class LessonResourcesService {
   ) {
     if (
       currentUser.role === 'admin' ||
-      (currentUser.role === 'teacher' &&
-        createdBy === currentUser.id)
+      (currentUser.role === 'teacher' && createdBy === currentUser.id)
     ) {
       return;
     }
