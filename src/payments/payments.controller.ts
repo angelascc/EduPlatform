@@ -13,6 +13,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import type { CurrentUser as AuthUser } from '../auth/interfaces/current-user.interface';
+import { AdminPaymentsQueryDto } from './dto/admin-payments-query.dto';
 import { FindPaymentsQueryDto } from './dto/find-payments-query.dto';
 import { ConfirmPaymentDto } from './dto/confirm-payment.dto';
 import { CreateReceiptDto } from './dto/create-receipt.dto';
@@ -21,6 +22,20 @@ import { PaymentsService } from './payments.service';
 @Controller()
 export class PaymentsController {
   constructor(private readonly payments: PaymentsService) {}
+
+  @Get('admin/payments')
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  listAdmin(@Query() query: AdminPaymentsQueryDto) {
+    return this.payments.listAdmin(query);
+  }
+
+  @Get('admin/payments/:id')
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  detailAdmin(@Param('id', ParseIntPipe) id: number) {
+    return this.payments.detailAdmin(id);
+  }
 
   @Get('purchases/:id/payments')
   list(

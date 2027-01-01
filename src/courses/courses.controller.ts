@@ -57,6 +57,22 @@ export class CoursesController {
     return this.coursesService.findMyCourses(query, currentUser);
   }
 
+  @Get('slug/:slug')
+  @OptionalAuth()
+  findBySlug(@Param('slug') slug: string) {
+    return this.coursesService.findBySlug(slug);
+  }
+
+  @Get(':id/management')
+  @UseGuards(RolesGuard)
+  @Roles('teacher', 'admin')
+  management(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUserDecorator() currentUser: CurrentUser,
+  ) {
+    return this.coursesService.management(id, currentUser);
+  }
+
   // Get course details
   @Get(':id')
   @OptionalAuth()

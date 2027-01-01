@@ -287,12 +287,9 @@ export class CoursesService {
 
   // Courses created by the authenticated user.
   async findMyCourses(query: FindMyCoursesQueryDto, currentUser: CurrentUser) {
-    const where =
-      currentUser.role === 'admin'
-        ? {}
-        : {
-            createdBy: currentUser.id,
-          };
+    const where = {
+      createdBy: currentUser.role === 'admin' ? query.createdBy : currentUser.id,
+    };
 
     const [data, total] = await this.prisma.$transaction(
       [
@@ -315,8 +312,23 @@ export class CoursesService {
     return paginated(data, total, query);
   }
 
-  // Get course details.
-  async findOne(id: number, currentUser?: CurrentUser) {
+  findBySlug(slug: string) {
+    return this.details({ slug, status: 'PUBLISHED' });
+  }
+
+  management(id: number, currentUser: CurrentUser) {
+    if (!['admin', 'teacher'].includes(currentUser.role)) {
+      throw new ForbiddenException('No tienes permisos para gestionar cursos');
+    }
+    const where = currentUser.role === 'admin' ? { id } : { id, createdBy: currentUser.id };
+    return this.details(where, currentUser);
+  }
+
+  findOne(id: number, currentUser?: CurrentUser) {
+    return this.details({ id }, currentUser);
+  }
+
+  private async details(where: Prisma.CourseWhereUniqueInput, currentUser?: CurrentUser) {
     const visibleCategories: Prisma.CourseCategoryWhereInput[] = [
       { category: visibleCategoryWhere },
     ];
@@ -325,7 +337,7 @@ export class CoursesService {
     }
 
     const course = await this.prisma.course.findUnique({
-      where: { id },
+      where,
       include: {
         categories: {
           where: currentUser?.role === 'admin' ? undefined : { OR: visibleCategories },

@@ -38,6 +38,16 @@ export class PurchasesController {
     return this.purchases.list(query);
   }
 
+  @Get('admin/:userId')
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  listForUser(
+    @Param('userId') userId: string,
+    @Query() query: FindPurchasesQueryDto,
+  ) {
+    return this.purchases.list(query, userId);
+  }
+
   @Get(':id')
   find(@CurrentUser() user: AuthUser, @Param('id', ParseIntPipe) id: number) {
     return this.purchases.find(id, user.role === 'admin' ? undefined : user.id);

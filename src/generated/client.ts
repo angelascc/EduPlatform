@@ -145,6 +145,11 @@ export type Certificate = Prisma.CertificateModel
  */
 export type Notification = Prisma.NotificationModel
 /**
+ * Model NotificationRead
+ * 
+ */
+export type NotificationRead = Prisma.NotificationReadModel
+/**
  * Model AuditLog
  * 
  */

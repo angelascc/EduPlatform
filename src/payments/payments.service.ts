@@ -8,12 +8,28 @@ import { AuditService } from '../audit/audit.service';
 import { pageOptions, paginated } from '../common/pagination';
 import type { FindPaymentsQueryDto } from './dto/find-payments-query.dto';
 import { hasPrismaCode, serializable } from '../common/serializable';
-import type { Payment } from '../generated/client';
+import type { AdminPaymentsQueryDto } from './dto/admin-payments-query.dto';
+import type { Payment, Prisma } from '../generated/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service';
 import type { ConfirmPaymentDto } from './dto/confirm-payment.dto';
 import type { CreateReceiptDto } from './dto/create-receipt.dto';
+
+const paymentPurchase = {
+  select: {
+    currency: true,
+    user: {
+      select: { name: true, lastName: true, maidenName: true, email: true },
+    },
+    items: {
+      select: {
+        course: { select: { title: true } },
+        membershipPlan: { select: { name: true } },
+      },
+    },
+  },
+} as const;
 
 @Injectable()
 export class PaymentsService {
@@ -23,6 +39,75 @@ export class PaymentsService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
   ) {}
+
+  async listAdmin(query: AdminPaymentsQueryDto) {
+    const { status, provider, sort, direction } = query;
+    const where: Prisma.PaymentWhereInput = { status, provider };
+    const term = query.search?.trim();
+    if (term) {
+      const text = { contains: term, mode: 'insensitive' } as const;
+      where.OR = [
+        { transactionReference: text },
+        {
+          purchase: {
+            user: {
+              OR: [
+                { name: text },
+                { lastName: text },
+                { maidenName: text },
+                { email: text },
+              ],
+            },
+          },
+        },
+        {
+          purchase: {
+            items: {
+              some: {
+                OR: [
+                  { course: { title: text } },
+                  { membershipPlan: { name: text } },
+                ],
+              },
+            },
+          },
+        },
+      ];
+      if (/^\d+$/.test(term) && Number(term) <= 2147483647) {
+        where.OR.push({ id: Number(term) }, { purchaseId: Number(term) });
+      }
+    }
+    const orderBy: Prisma.PaymentOrderByWithRelationInput =
+      sort === 'name' || sort === 'email'
+        ? { purchase: { user: { [sort]: direction } } }
+        : { [sort]: direction };
+    const [data, total, providers] = await this.prisma.$transaction([
+      this.prisma.payment.findMany({
+        where,
+        include: { purchase: paymentPurchase },
+        orderBy: sort === 'id' ? orderBy : [orderBy, { id: 'desc' }],
+        ...pageOptions(query),
+      }),
+      this.prisma.payment.count({ where }),
+      this.prisma.payment.groupBy({
+        by: ['provider'],
+        orderBy: { provider: 'asc' },
+      }),
+    ]);
+    return {
+      ...paginated(data, total, query),
+      providers: providers.map((p) => p.provider),
+    };
+  }
+
+  async detailAdmin(id: number) {
+    const payment = await this.prisma.payment.findUnique({
+      where: { id },
+      include: { purchase: paymentPurchase },
+    });
+    if (!payment) throw new NotFoundException('Pago no encontrado');
+    return payment;
+  }
 
   async list(purchaseId: number, query: FindPaymentsQueryDto, userId?: string) {
     const purchase = await this.prisma.purchase.findFirst({
@@ -130,6 +215,7 @@ export class PaymentsService {
           purchase.userId,
           'payment.confirmed',
           payment.id,
+          actorId,
         );
         return payment;
       });
@@ -196,6 +282,7 @@ export class PaymentsService {
         purchase.userId,
         'payment.refunded',
         id,
+        actorId,
       );
       return refunded;
     });

@@ -6,6 +6,7 @@ import {
   IsInt,
   Min,
   MaxLength,
+  Matches,
   ArrayUnique,
   ValidateIf,
 } from 'class-validator';
@@ -19,6 +20,7 @@ export class CreateCourseDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(180)
+  @Matches(/^(?!new$)(?!\d+$)(?!\.{1,2}$)[^/\\?#\s]+$/i)
   slug: string;
 
   @IsString()

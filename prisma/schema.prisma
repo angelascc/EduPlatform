@@ -77,8 +77,8 @@ model User {
 
   // Personal information
   username  String?   @unique
-  firstName String?
   lastName  String?
+  maidenName String?
   birthday  DateTime? @db.Date
   jobTitle  String?
   bio       String?   @db.Text
@@ -105,7 +105,9 @@ model User {
   lessonProgress LessonProgress[]
   reviews        Review[]
   certificates   Certificate[]
-  notifications  Notification[]
+  notifications         Notification[] @relation("NotificationRecipient")
+  authoredNotifications Notification[] @relation("NotificationAuthor")
+  notificationReads     NotificationRead[]
 
   @@map("user")
 }
@@ -536,16 +538,35 @@ model Certificate {
 
 model Notification {
   id        Int       @id @default(autoincrement())
-  userId    String
+  userId    String?
+  authorId  String?
+  channel   String    @default("PLATFORM")
+  roles     String[]  @default([])
   type      String
+  title     String?
+  message   String?
   entityId  Int
   createdAt DateTime  @default(now())
   readAt    DateTime?
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  author    User?     @relation("NotificationAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  reads     NotificationRead[]
+  user      User?     @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, id])
   @@index([userId, readAt])
   @@map("notifications")
+}
+
+model NotificationRead {
+  notificationId Int
+  userId         String
+  readAt         DateTime @default(now())
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([notificationId, userId])
+  @@index([userId])
+  @@map("notification_reads")
 }
 
 model AuditLog {

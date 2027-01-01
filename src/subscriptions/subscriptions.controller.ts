@@ -33,6 +33,16 @@ export class SubscriptionsController {
     return this.subscriptions.list(query);
   }
 
+  @Get('admin/:userId')
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  listForUser(
+    @Param('userId') userId: string,
+    @Query() query: FindSubscriptionsQueryDto,
+  ) {
+    return this.subscriptions.list(query, userId);
+  }
+
   @Get(':id')
   find(@CurrentUser() user: AuthUser, @Param('id', ParseIntPipe) id: number) {
     return this.subscriptions.find(

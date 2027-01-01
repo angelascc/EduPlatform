@@ -72,6 +72,7 @@ export const ModelName = {
   Review: 'Review',
   Certificate: 'Certificate',
   Notification: 'Notification',
+  NotificationRead: 'NotificationRead',
   AuditLog: 'AuditLog'
 } as const
 
@@ -101,8 +102,8 @@ export const UserScalarFieldEnum = {
   updatedAt: 'updatedAt',
   role: 'role',
   username: 'username',
-  firstName: 'firstName',
   lastName: 'lastName',
+  maidenName: 'maidenName',
   birthday: 'birthday',
   jobTitle: 'jobTitle',
   bio: 'bio',
@@ -372,13 +373,27 @@ export type CertificateScalarFieldEnum = (typeof CertificateScalarFieldEnum)[key
 export const NotificationScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  authorId: 'authorId',
+  channel: 'channel',
+  roles: 'roles',
   type: 'type',
+  title: 'title',
+  message: 'message',
   entityId: 'entityId',
   createdAt: 'createdAt',
   readAt: 'readAt'
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const NotificationReadScalarFieldEnum = {
+  notificationId: 'notificationId',
+  userId: 'userId',
+  readAt: 'readAt'
+} as const
+
+export type NotificationReadScalarFieldEnum = (typeof NotificationReadScalarFieldEnum)[keyof typeof NotificationReadScalarFieldEnum]
 
 
 export const AuditLogScalarFieldEnum = {

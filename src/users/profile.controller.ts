@@ -25,8 +25,8 @@ import { ProfileDto } from './dto/profile.dto';
 const profileSelect = {
   name: true,
   username: true,
-  firstName: true,
   lastName: true,
+  maidenName: true,
   birthday: true,
   jobTitle: true,
   bio: true,
@@ -44,12 +44,12 @@ export class ProfileController {
   @Header('Cache-Control', 'private, no-store')
   async summary(@CurrentUser() user: User) {
     const now = new Date();
-    const { username, firstName, subscriptions } =
+    const { username, name, subscriptions } =
       await this.prisma.user.findUniqueOrThrow({
         where: { id: user.id },
         select: {
           username: true,
-          firstName: true,
+          name: true,
           subscriptions: {
             where: {
               status: 'ACTIVE',
@@ -68,7 +68,7 @@ export class ProfileController {
         },
       });
     return {
-      displayName: username ?? firstName ?? null,
+      displayName: username ?? name,
       plan: subscriptions[0]?.purchaseItem.membershipPlan?.name ?? null,
     };
   }
@@ -80,7 +80,7 @@ export class ProfileController {
       where: { id: user.id },
       select: profileSelect,
     });
-    return { name, profile: profile.firstName === null ? null : profile };
+    return { name, profile };
   }
 
   @Put('profile')
@@ -89,8 +89,9 @@ export class ProfileController {
     if (birthday && birthday > new Date())
       throw new BadRequestException('Fecha de nacimiento futura');
     const profile = {
-      firstName: dto.firstName.trim(),
+      name: dto.name.trim(),
       lastName: dto.lastName ?? null,
+      maidenName: dto.maidenName ?? null,
       username: dto.username?.toLowerCase() ?? null,
       birthday,
       jobTitle: dto.jobTitle ?? null,
@@ -103,10 +104,7 @@ export class ProfileController {
     try {
       const { name, ...saved } = await this.prisma.user.update({
         where: { id: user.id },
-        data: {
-          name: [profile.firstName, profile.lastName].filter(Boolean).join(' '),
-          ...profile,
-        },
+        data: profile,
         select: profileSelect,
       });
       return { name, profile: saved };

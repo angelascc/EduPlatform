@@ -26,7 +26,12 @@ export class SubscriptionsService {
         where,
         include: {
           purchaseItem: {
-            select: { membershipPlan: { select: { id: true, name: true } } },
+            select: {
+              membershipPlan: { select: { id: true, name: true } },
+              unitPrice: true,
+              membershipDurationDays: true,
+              purchase: { select: { currency: true, status: true } },
+            },
           },
         },
         orderBy: { id: 'desc' },
@@ -110,6 +115,7 @@ export class SubscriptionsService {
       userId,
       'subscription.activated',
       subscription.id,
+      actorId,
     );
   }
 
@@ -137,7 +143,13 @@ export class SubscriptionsService {
         'subscription',
         id,
       );
-      await this.notifications.publish(tx, userId, 'subscription.revoked', id);
+      await this.notifications.publish(
+        tx,
+        userId,
+        'subscription.revoked',
+        id,
+        actorId,
+      );
     }
   }
 

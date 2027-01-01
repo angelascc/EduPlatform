@@ -29,10 +29,13 @@ export class ProfileDto {
   @IsString()
   @Matches(/\S/)
   @MaxLength(80)
-  firstName: string;
+  name: string;
 
   @OptionalText(80)
   lastName?: string | null;
+
+  @OptionalText(80)
+  maidenName?: string | null;
 
   @OptionalText(30)
   @Matches(/^[a-zA-Z0-9._-]{3,30}$/)

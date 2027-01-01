@@ -26,6 +26,12 @@ export function createAuth(mailer?: Pick<Mailer, 'send'>) {
     database: prismaAdapter(prisma, {
       provider: 'postgresql',
     }),
+    user: {
+      additionalFields: {
+        maidenName: { type: 'string', required: false, input: false },
+        lastName: { type: 'string', required: false, input: false },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
