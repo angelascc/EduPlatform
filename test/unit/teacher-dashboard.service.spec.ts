@@ -1,10 +1,10 @@
 import { Test } from '@nestjs/testing';
-import { PrismaService } from '../prisma/prisma.service';
-import { TeacherDashboardService } from './teacher-dashboard.service';
-import { TeacherDashboardController } from './teacher-dashboard.controller';
-import { ROLES_KEY } from '../auth/decorators/roles.decorator';
+import { PrismaService } from '../../src/prisma/prisma.service';
+import { TeacherDashboardService } from '../../src/teacher-dashboard/teacher-dashboard.service';
+import { TeacherDashboardController } from '../../src/teacher-dashboard/teacher-dashboard.controller';
+import { ROLES_KEY } from '../../src/auth/decorators/roles.decorator';
 
-jest.mock('../generated/client', () => ({ PrismaClient: class {} }));
+jest.mock('../../src/generated/client', () => ({ PrismaClient: class {} }));
 
 async function setup(courses: object[], reviews: object[]) {
   const db = {

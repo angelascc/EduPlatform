@@ -11,6 +11,7 @@ import type { UserSession } from '@thallesp/nestjs-better-auth';
 import type { createAuth } from '../auth/auth';
 import { FindUsersQueryDto } from './dto/find-users-query.dto';
 import { UsersService } from './users.service';
+import { avatarImageUrl } from './avatar-files';
 
 @Controller('users')
 export class UsersController {
@@ -20,7 +21,15 @@ export class UsersController {
   @Header('Cache-Control', 'private, no-store')
   getMe(@Session() { user }: UserSession<ReturnType<typeof createAuth>>) {
     const { id, name, email, emailVerified, image, role, createdAt } = user;
-    return { id, name, email, emailVerified, image, role, createdAt };
+    return {
+      id,
+      name,
+      email,
+      emailVerified,
+      image: avatarImageUrl(image),
+      role,
+      createdAt,
+    };
   }
 
   @Get()

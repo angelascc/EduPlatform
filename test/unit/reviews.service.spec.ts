@@ -1,18 +1,18 @@
-import { avatarDirectory, avatarUrl } from '../users/avatar-files';
+import { avatarUrl } from '../../src/users/avatar-files';
 import {
   ConflictException,
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { AuditService } from '../audit/audit.service';
-import { AccessService } from '../common/services/access.service';
-import { PrismaService } from '../prisma/prisma.service';
-import { ProgressService } from '../progress/progress.service';
-import { ReviewsService } from './reviews.service';
+import { AuditService } from '../../src/audit/audit.service';
+import { AccessService } from '../../src/common/services/access.service';
+import { PrismaService } from '../../src/prisma/prisma.service';
+import { ProgressService } from '../../src/progress/progress.service';
+import { ReviewsService } from '../../src/reviews/reviews.service';
 
 // The test supplies an in-memory transaction instead of a generated Prisma client.
-jest.mock('../generated/client', () => ({
+jest.mock('../../src/generated/client', () => ({
   PrismaClient: class {},
   Prisma: { PrismaClientKnownRequestError: class extends Error {} },
 }));
@@ -71,10 +71,7 @@ describe('Course reviews', () => {
       userId: 'student',
       user: { image },
     });
-    await expect(service.avatar(8)).resolves.toEqual({
-      file,
-      root: avatarDirectory('student'),
-    });
+    await expect(service.avatar(8)).resolves.toBe(`avatars/c3R1ZGVudA/${file}`);
     expect(tx.review.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 8, course: { status: 'PUBLISHED' } },

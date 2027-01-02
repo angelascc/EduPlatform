@@ -7,6 +7,7 @@ import { AuditService } from '../audit/audit.service';
 import { pageOptions, paginated } from '../common/pagination';
 import type { FindMembershipPlansQueryDto } from './dto/find-membership-plans-query.dto';
 import { serializable } from '../common/serializable';
+import { withCourseImageUrl } from '../courses/course-media';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateMembershipPlanDto } from './dto/create-membership-plan.dto';
@@ -18,6 +19,20 @@ const courseSelect = {
   slug: true,
   imageUrl: true,
 } as const;
+
+type PlanCourse = Prisma.MembershipCourseGetPayload<{
+  include: { course: { select: typeof courseSelect } };
+}>;
+
+function withPlanCourseImages<T extends { courses: PlanCourse[] }>(plan: T) {
+  return {
+    ...plan,
+    courses: plan.courses.map((item) => ({
+      ...item,
+      course: withCourseImageUrl(item.course),
+    })),
+  };
+}
 
 @Injectable()
 export class MembershipPlansService {
@@ -37,7 +52,7 @@ export class MembershipPlansService {
       }),
       this.prisma.membershipPlan.count({ where }),
     ]);
-    return paginated(data, total, query);
+    return paginated(data.map(withPlanCourseImages), total, query);
   }
 
   async find(id: number) {
@@ -46,7 +61,7 @@ export class MembershipPlansService {
       include: this.courses(false),
     });
     if (!plan) throw new NotFoundException('Plan de membresía no encontrado');
-    return plan;
+    return withPlanCourseImages(plan);
   }
 
   create(actorId: string, { courseIds, ...data }: CreateMembershipPlanDto) {
@@ -67,7 +82,7 @@ export class MembershipPlansService {
         'membership',
         plan.id,
       );
-      return plan;
+      return withPlanCourseImages(plan);
     });
   }
 
@@ -107,7 +122,7 @@ export class MembershipPlansService {
         'membership',
         id,
       );
-      return plan;
+      return withPlanCourseImages(plan);
     });
   }
 

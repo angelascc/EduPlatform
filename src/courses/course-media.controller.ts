@@ -12,36 +12,27 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { OptionalAuth } from '@thallesp/nestjs-better-auth';
-import { resolve } from 'node:path';
-import { unlink } from 'node:fs/promises';
+import { TigrisStorage } from '../common/tigris-storage';
 import type { Request, Response } from 'express';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { CurrentUser as User } from '../auth/interfaces/current-user.interface';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { PrismaService } from '../prisma/prisma.service';
-import { writeUpload, validFileName } from '../common/upload-files';
+import { writeUpload } from '../common/upload-files';
 import { CoursesService } from './courses.service';
+import { courseMediaFilename, withCourseMediaUrls } from './course-media';
 
 enum MediaKind {
   Image = 'image',
   Video = 'video',
 }
-const directory = resolve(process.env.COURSE_MEDIA_DIR || 'uploads/courses');
-function mediaUrl(id: number, kind: MediaKind, name: string) {
-  const origin =
-    process.env.API_PUBLIC_URL ||
-    process.env.BETTER_AUTH_URL ||
-    'http://localhost:3000';
-  return new URL('/api/courses/' + id + '/media/' + kind + '/' + name, origin)
-    .href;
-}
-
 @Controller('courses/:id/media/:kind')
 export class CourseMediaController {
   constructor(
     private readonly courses: CoursesService,
     private readonly prisma: PrismaService,
+    private readonly tigris: TigrisStorage,
   ) {}
 
   @Get(':name')
@@ -51,20 +42,15 @@ export class CourseMediaController {
     @Param('kind', new ParseEnumPipe(MediaKind)) kind: MediaKind,
     @Param('name') name: string,
     @CurrentUser() user: User | undefined,
-    @Res() response: Response,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
   ) {
-    if (!validFileName(name)) throw new NotFoundException();
     const course = await this.courses.findOne(id, user);
-    if (
-      course[kind === 'image' ? 'imageUrl' : 'videoUrl'] !==
-      mediaUrl(id, kind, name)
-    )
+    const reference =
+      kind === MediaKind.Image ? course.imageUrl : course.videoUrl;
+    if (courseMediaFilename(id, kind, reference) !== name)
       throw new NotFoundException();
-    response.set({
-      'Cache-Control': 'private, no-store',
-      'X-Content-Type-Options': 'nosniff',
-    });
-    response.sendFile(id + '/' + name, { root: directory });
+    return this.tigris.serve(`courses/${id}/${name}`, request, response);
   }
 
   @Put()
@@ -99,25 +85,24 @@ export class CourseMediaController {
     const course = await this.courses.editableCourse(id, user);
     const field = kind === 'image' ? 'imageUrl' : 'videoUrl';
     const previous = course[field];
-    const dir = resolve(directory, String(id));
-    const file = request ? await writeUpload(request, dir, kind) : null;
+    const prefix = `courses/${id}`;
+    const file = request
+      ? await writeUpload(request, this.tigris, prefix, kind)
+      : null;
     try {
       const saved = await this.prisma.course.update({
         where: { id, [field]: previous },
-        data: { [field]: file ? mediaUrl(id, kind, file.name) : null },
-        select: { imageUrl: true, videoUrl: true, updatedAt: true },
+        data: { [field]: file?.name ?? null },
+        select: { id: true, imageUrl: true, videoUrl: true, updatedAt: true },
       });
-      const oldName = previous?.split('/').pop();
-      if (
-        oldName &&
-        validFileName(oldName) &&
-        previous === mediaUrl(id, kind, oldName)
-      ) {
-        await unlink(resolve(dir, oldName)).catch(() => undefined);
+      const oldName = courseMediaFilename(id, kind, previous);
+      if (oldName) {
+        await this.tigris.remove(`${prefix}/${oldName}`).catch(() => undefined);
       }
-      return saved;
+      const { imageUrl, videoUrl, updatedAt } = withCourseMediaUrls(saved);
+      return { imageUrl, videoUrl, updatedAt };
     } catch (error) {
-      if (file) await unlink(resolve(dir, file.name)).catch(() => undefined);
+      if (file) await this.tigris.remove(file.key).catch(() => undefined);
       throw error;
     }
   }

@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 
 import { OptionalAuth } from '@thallesp/nestjs-better-auth';
+import { TigrisStorage } from '../common/tigris-storage';
 
 import { LessonResourcesService } from './lesson-resources.service';
 import { FindLessonResourcesQueryDto } from './dto/find-lesson-resources-query.dto';
@@ -28,12 +29,13 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import type { CurrentUser as CurrentUserType } from '../auth/interfaces/current-user.interface';
 
 import type { Request, Response } from 'express';
-import { fileRoot } from './lesson-files';
+import { lessonFilePrefix } from './lesson-files';
 
 @Controller()
 export class LessonResourcesController {
   constructor(
     private readonly lessonResourcesService: LessonResourcesService,
+    private readonly tigris: TigrisStorage,
   ) {}
 
   @Post('lessons/:lessonId/file')
@@ -68,20 +70,22 @@ export class LessonResourcesController {
     @Param('lessonId', ParseIntPipe) lessonId: number,
     @Param('file') file: string,
     @CurrentUser() user: CurrentUserType,
-    @Res() response: Response,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
   ) {
     const resource = await this.lessonResourcesService.checkFile(
       lessonId,
       file,
       user,
     );
-    if (resource.type === 'DOCUMENT' || resource.type === 'OTHER')
-      response.attachment(file);
-    response.set({
-      'Cache-Control': 'private, no-store',
-      'X-Content-Type-Options': 'nosniff',
-    });
-    response.sendFile(lessonId + '/' + file, { root: fileRoot });
+    return this.tigris.serve(
+      `${lessonFilePrefix(lessonId)}/${file}`,
+      request,
+      response,
+      resource.type === 'DOCUMENT' || resource.type === 'OTHER'
+        ? 'attachment'
+        : 'inline',
+    );
   }
 
   @Get('lessons/:lessonId/resources')

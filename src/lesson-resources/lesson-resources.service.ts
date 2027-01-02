@@ -1,5 +1,13 @@
 import type { Request } from 'express';
-import { storeFile, fileUrl, discardFile, validFileName } from './lesson-files';
+import { TigrisStorage } from '../common/tigris-storage';
+import {
+  discardFile,
+  lessonFileName,
+  lessonFilePath,
+  lessonFilePrefix,
+  withLessonFileUrl,
+} from './lesson-files';
+import { validFileName, writeUpload } from '../common/upload-files';
 import {
   ForbiddenException,
   Injectable,
@@ -24,6 +32,7 @@ export class LessonResourcesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly accessService: AccessService,
+    private readonly tigris: TigrisStorage,
   ) {}
 
   async uploadFile(
@@ -57,7 +66,13 @@ export class LessonResourcesService {
     current?: { id: number; url: string } | null,
     mode: 'video' | 'main' | 'resource' = 'resource',
   ) {
-    const file = await storeFile(request, lessonId, mode);
+    const file = await writeUpload(
+      request,
+      this.tigris,
+      lessonFilePrefix(lessonId),
+      mode,
+    );
+    const attachment = { url: file.name, type: file.type };
     const primary = mode !== 'resource' ? { isPrimary: true } : {};
     try {
       if (current) {
@@ -67,22 +82,23 @@ export class LessonResourcesService {
             url: current.url,
             isPrimary: mode !== 'resource',
           },
-          data: { ...data, ...file, ...primary },
+          data: { ...data, ...attachment, ...primary },
         });
-        await discardFile(lessonId, current.url);
-        return saved;
+        await discardFile(this.tigris, lessonId, current.url);
+        return withLessonFileUrl(saved);
       }
-      return await this.prisma.lessonResource.create({
+      const saved = await this.prisma.lessonResource.create({
         data: {
           lessonId,
           name: data.name!,
           downloadable: data.downloadable ?? false,
-          ...file,
+          ...attachment,
           ...primary,
         },
       });
+      return withLessonFileUrl(saved);
     } catch (error) {
-      await discardFile(lessonId, file.url);
+      await this.tigris.remove(file.key).catch(() => undefined);
       throw error;
     }
   }
@@ -92,9 +108,16 @@ export class LessonResourcesService {
     const lesson = await this.findLesson(lessonId);
     await this.validateAccess(lesson.module.courseId, user);
     const resource = await this.prisma.lessonResource.findFirst({
-      where: { lessonId, url: fileUrl(lessonId, file) },
+      where: {
+        lessonId,
+        OR: [
+          { url: file },
+          { url: { endsWith: lessonFilePath(lessonId, file) } },
+        ],
+      },
     });
-    if (!resource) throw new NotFoundException();
+    if (!resource || lessonFileName(lessonId, resource.url) !== file)
+      throw new NotFoundException();
     return resource;
   }
 
@@ -119,7 +142,7 @@ export class LessonResourcesService {
       ],
       { isolationLevel: 'RepeatableRead' },
     );
-    return paginated(data, total, query);
+    return paginated(data.map(withLessonFileUrl), total, query);
   }
 
   async findOne(id: number, currentUser?: CurrentUser) {
@@ -144,7 +167,7 @@ export class LessonResourcesService {
 
     await this.validateAccess(resource.lesson.module.courseId, currentUser);
 
-    return resource;
+    return withLessonFileUrl(resource);
   }
 
   async create(
@@ -180,10 +203,11 @@ export class LessonResourcesService {
 
     if (request)
       return this.saveFile(resource.lessonId, request, data, resource);
-    return this.prisma.lessonResource.update({
+    const updated = await this.prisma.lessonResource.update({
       where: { id, isPrimary: false },
       data,
     });
+    return withLessonFileUrl(updated);
   }
 
   async remove(id: number, currentUser: CurrentUser) {
@@ -198,8 +222,8 @@ export class LessonResourcesService {
     const deleted = await this.prisma.lessonResource.delete({
       where: { id, isPrimary: false },
     });
-    await discardFile(deleted.lessonId, deleted.url);
-    return deleted;
+    await discardFile(this.tigris, deleted.lessonId, deleted.url);
+    return withLessonFileUrl(deleted);
   }
 
   private async findLesson(lessonId: number) {

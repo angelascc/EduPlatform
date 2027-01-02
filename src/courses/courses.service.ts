@@ -14,6 +14,7 @@ import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { Prisma } from '../generated/client';
 import { FindCoursesQueryDto } from './dto/find-courses-query.dto';
+import { withCourseMediaUrls } from './course-media';
 
 import type { CurrentUser } from '../auth/interfaces/current-user.interface';
 
@@ -282,7 +283,7 @@ export class CoursesService {
       this.prisma.course.count({ where }),
     ]);
 
-    return paginated(courses, total, query);
+    return paginated(courses.map(withCourseMediaUrls), total, query);
   }
 
   // Courses created by the authenticated user.
@@ -309,7 +310,7 @@ export class CoursesService {
       ],
       { isolationLevel: 'RepeatableRead' },
     );
-    return paginated(data, total, query);
+    return paginated(data.map(withCourseMediaUrls), total, query);
   }
 
   findBySlug(slug: string) {
@@ -360,7 +361,7 @@ export class CoursesService {
 
     // Admins can view any course.
     if (currentUser?.role === 'admin') {
-      return course;
+      return withCourseMediaUrls(course);
     }
 
     // Teachers can view their own courses,
@@ -369,7 +370,7 @@ export class CoursesService {
       currentUser?.role === 'teacher' &&
       course.createdBy === currentUser.id
     ) {
-      return course;
+      return withCourseMediaUrls(course);
     }
 
     // Guests, users, and teachers can view the details
@@ -378,7 +379,7 @@ export class CoursesService {
       throw new NotFoundException('Curso no encontrado');
     }
 
-    return course;
+    return withCourseMediaUrls(course);
   }
 
   async editableCourse(id: number, currentUser: CurrentUser) {
@@ -426,7 +427,7 @@ export class CoursesService {
     const { categoryIds, ...courseData } = dto;
 
     try {
-      return await this.prisma.course.update({
+      const course = await this.prisma.course.update({
         where: {
           id,
         },
@@ -453,6 +454,7 @@ export class CoursesService {
           },
         },
       });
+      return withCourseMediaUrls(course);
     } catch (error) {
       if (
         error instanceof Error &&

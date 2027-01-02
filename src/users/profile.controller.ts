@@ -11,15 +11,14 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
-import { unlink } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { TigrisStorage } from '../common/tigris-storage';
 import type { Request, Response } from 'express';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { CurrentUser as User } from '../auth/interfaces/current-user.interface';
 import { PrismaService } from '../prisma/prisma.service';
 import { validFileName, writeUpload } from '../common/upload-files';
 import { hasPrismaCode } from '../common/serializable';
-import { avatarDirectory, avatarUrl, avatarFile } from './avatar-files';
+import { avatarPrefix, avatarUrl, avatarFile } from './avatar-files';
 import { ProfileDto } from './dto/profile.dto';
 
 const profileSelect = {
@@ -38,7 +37,10 @@ const profileSelect = {
 
 @Controller('users/me')
 export class ProfileController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly tigris: TigrisStorage,
+  ) {}
 
   @Get('summary')
   @Header('Cache-Control', 'private, no-store')
@@ -117,23 +119,24 @@ export class ProfileController {
 
   @Put('avatar')
   async upload(@CurrentUser() user: User, @Req() request: Request) {
-    const dir = avatarDirectory(user.id);
+    const prefix = avatarPrefix(user.id);
     const { image } = await this.prisma.user.findUniqueOrThrow({
       where: { id: user.id },
       select: { image: true },
     });
-    const file = await writeUpload(request, dir, 'image');
+    const file = await writeUpload(request, this.tigris, prefix, 'image');
     try {
-      const saved = await this.prisma.user.update({
+      await this.prisma.user.update({
         where: { id: user.id, image },
-        data: { image: avatarUrl(file.name) },
+        data: { image: file.name },
         select: { image: true },
       });
       const old = avatarFile(image);
-      if (old) await unlink(resolve(dir, old)).catch(() => undefined);
-      return saved;
+      if (old)
+        await this.tigris.remove(`${prefix}/${old}`).catch(() => undefined);
+      return { image: avatarUrl(file.name) };
     } catch (error) {
-      await unlink(resolve(dir, file.name)).catch(() => undefined);
+      await this.tigris.remove(file.key).catch(() => undefined);
       throw error;
     }
   }
@@ -142,18 +145,19 @@ export class ProfileController {
   async read(
     @CurrentUser() user: User,
     @Param('file') file: string,
-    @Res() response: Response,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
   ) {
     if (!validFileName(file)) throw new NotFoundException();
     const { image } = await this.prisma.user.findUniqueOrThrow({
       where: { id: user.id },
       select: { image: true },
     });
-    if (image !== avatarUrl(file)) throw new NotFoundException();
-    response.set({
-      'Cache-Control': 'private, no-store',
-      'X-Content-Type-Options': 'nosniff',
-    });
-    response.sendFile(file, { root: avatarDirectory(user.id) });
+    if (avatarFile(image) !== file) throw new NotFoundException();
+    return this.tigris.serve(
+      `${avatarPrefix(user.id)}/${file}`,
+      request,
+      response,
+    );
   }
 }

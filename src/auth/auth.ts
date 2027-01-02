@@ -2,11 +2,12 @@ import 'dotenv/config';
 import { createHash } from 'node:crypto';
 import { Logger } from '@nestjs/common';
 import { MailError, type Mailer } from '@nestjs/mail';
-import { betterAuth } from 'better-auth';
+import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/client';
-import { admin as adminPlugin } from 'better-auth/plugins';
+import { admin as adminPlugin, customSession } from 'better-auth/plugins';
+import { avatarImageUrl } from '../users/avatar-files';
 import { ac, userRole, adminRole, teacherRole } from './permissions';
 import { auditAdminActions } from './admin-audit';
 
@@ -22,7 +23,7 @@ export const frontendOrigin =
   process.env.FRONTEND_URL || 'http://localhost:3001';
 
 export function createAuth(mailer?: Pick<Mailer, 'send'>) {
-  return betterAuth({
+  const options = {
     database: prismaAdapter(prisma, {
       provider: 'postgresql',
     }),
@@ -71,5 +72,19 @@ export function createAuth(mailer?: Pick<Mailer, 'send'>) {
     ],
     hooks: { after: auditAdminActions(prisma) },
     trustedOrigins: [frontendOrigin],
+  } satisfies BetterAuthOptions;
+
+  return betterAuth({
+    ...options,
+    plugins: [
+      ...options.plugins,
+      customSession(
+        async ({ user, session }) => ({
+          session,
+          user: { ...user, image: avatarImageUrl(user.image) },
+        }),
+        options,
+      ),
+    ],
   });
 }

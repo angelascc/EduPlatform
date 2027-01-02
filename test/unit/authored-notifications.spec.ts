@@ -1,9 +1,9 @@
-import { ROLES_KEY } from '../auth/decorators/roles.decorator';
-import { PrismaService } from '../prisma/prisma.service';
-import { NotificationsController } from './notifications.controller';
-import { NotificationsService } from './notifications.service';
+import { ROLES_KEY } from '../../src/auth/decorators/roles.decorator';
+import { PrismaService } from '../../src/prisma/prisma.service';
+import { NotificationsController } from '../../src/notifications/notifications.controller';
+import { NotificationsService } from '../../src/notifications/notifications.service';
 
-jest.mock('../generated/client', () => ({ PrismaClient: class {} }));
+jest.mock('../../src/generated/client', () => ({ PrismaClient: class {} }));
 
 it('scopes the teacher list and count to authored announcements only', async () => {
   const notification = {

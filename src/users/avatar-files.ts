@@ -1,37 +1,29 @@
-import { resolve } from 'node:path';
-import { validFileName } from '../common/upload-files';
+import { publicMediaUrl, storedMediaFilename } from '../common/media-url';
 
-const root = resolve(process.env.AVATAR_DIR || 'uploads/avatars');
-
-export function avatarDirectory(userId: string) {
-  return resolve(root, Buffer.from(userId).toString('base64url'));
+export function avatarPrefix(userId: string) {
+  return `avatars/${Buffer.from(userId).toString('base64url')}`;
 }
 
-function publicUrl(path: string) {
-  return new URL(
-    path,
-    process.env.API_PUBLIC_URL ||
-      process.env.BETTER_AUTH_URL ||
-      'http://localhost:3000',
-  ).href;
+function avatarPath(file: string) {
+  return '/api/users/me/avatar/' + file;
 }
 
 export function avatarUrl(file: string) {
-  return publicUrl('/api/users/me/avatar/' + file);
+  return publicMediaUrl(avatarPath(file));
 }
 
-export function avatarFile(image: string | null) {
-  const name = image?.split('/').pop();
-  return name &&
-    validFileName(name) &&
-    /\.(jpg|png|webp|gif)$/.test(name) &&
-    image === avatarUrl(name)
-    ? name
-    : null;
+export function avatarFile(image: string | null | undefined) {
+  const name = storedMediaFilename(image, avatarPath);
+  return name && /\.(jpg|png|webp|gif)$/.test(name) ? name : null;
+}
+
+export function avatarImageUrl(image: string | null | undefined) {
+  const filename = avatarFile(image);
+  return filename ? avatarUrl(filename) : image;
 }
 
 export function reviewAvatarUrl(reviewId: number, image: string | null) {
   return avatarFile(image)
-    ? publicUrl('/api/reviews/' + reviewId + '/avatar')
+    ? publicMediaUrl('/api/reviews/' + reviewId + '/avatar')
     : null;
 }

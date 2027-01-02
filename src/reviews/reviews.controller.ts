@@ -9,9 +9,11 @@ import {
   ParseIntPipe,
   Put,
   Query,
+  Req,
   Res,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import { TigrisStorage } from '../common/tigris-storage';
+import type { Request, Response } from 'express';
 import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { CurrentUser as AuthUser } from '../auth/interfaces/current-user.interface';
@@ -21,7 +23,10 @@ import { ReviewsService } from './reviews.service';
 
 @Controller()
 export class ReviewsController {
-  constructor(private readonly reviews: ReviewsService) {}
+  constructor(
+    private readonly reviews: ReviewsService,
+    private readonly tigris: TigrisStorage,
+  ) {}
 
   @Get('courses/:id/reviews')
   @AllowAnonymous()
@@ -36,14 +41,11 @@ export class ReviewsController {
   @AllowAnonymous()
   async avatar(
     @Param('id', ParseIntPipe) id: number,
-    @Res() response: Response,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
   ) {
-    const { file, root } = await this.reviews.avatar(id);
-    response.set({
-      'Cache-Control': 'no-store',
-      'X-Content-Type-Options': 'nosniff',
-    });
-    response.sendFile(file, { root });
+    const key = await this.reviews.avatar(id);
+    return this.tigris.serve(key, request, response, 'inline', 'no-store');
   }
 
   @Get('courses/:id/reviews/me')

@@ -7,6 +7,7 @@ import {
 import { AuditService } from '../audit/audit.service';
 import { pageOptions, paginated } from '../common/pagination';
 import { hasPrismaCode, serializable } from '../common/serializable';
+import { withCourseImageUrl } from '../courses/course-media';
 import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreatePurchaseDto } from './dto/create-purchase.dto';
@@ -21,6 +22,18 @@ export const purchaseItems = {
     },
   },
 } satisfies Prisma.PurchaseInclude;
+
+function withPurchaseCourseImages<
+  T extends Prisma.PurchaseGetPayload<{ include: typeof purchaseItems }>,
+>(purchase: T) {
+  return {
+    ...purchase,
+    items: purchase.items.map((item) => ({
+      ...item,
+      course: item.course && withCourseImageUrl(item.course),
+    })),
+  };
+}
 
 @Injectable()
 export class PurchasesService {
@@ -54,7 +67,7 @@ export class PurchasesService {
           'La clave de solicitud ya corresponde a otra compra',
         );
       }
-      return purchase;
+      return withPurchaseCourseImages(purchase);
     };
 
     try {
@@ -115,7 +128,7 @@ export class PurchasesService {
           'purchase',
           purchase.id,
         );
-        return purchase;
+        return withPurchaseCourseImages(purchase);
       });
     } catch (error) {
       if (!hasPrismaCode(error, 'P2002')) throw error;
@@ -152,7 +165,7 @@ export class PurchasesService {
       }),
       this.prisma.purchase.count({ where }),
     ]);
-    return paginated(data, total, query);
+    return paginated(data.map(withPurchaseCourseImages), total, query);
   }
 
   async find(id: number, userId?: string) {
@@ -161,7 +174,7 @@ export class PurchasesService {
       include: purchaseItems,
     });
     if (!purchase) throw new NotFoundException('Compra no encontrada');
-    return purchase;
+    return withPurchaseCourseImages(purchase);
   }
 
   cancel(userId: string, id: number) {

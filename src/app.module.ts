@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { Mailer, MailModule, ResendTransport } from '@nestjs/mail';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { createAuth, closeAuthDatabase } from './auth/auth';
+import { TigrisStorageModule } from './common/tigris-storage';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { CategoriesModule } from './categories/categories.module';
@@ -46,6 +47,7 @@ const resendMail =
       isGlobal: true,
       envFilePath: '.env',
     }),
+    TigrisStorageModule,
     AuthModule.forRootAsync({
       imports: resendMail ? [resendMail] : [],
       inject: resendMail ? [Mailer] : [],

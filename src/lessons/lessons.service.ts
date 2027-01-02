@@ -8,6 +8,7 @@ import { pageOptions, paginated } from '../common/pagination';
 import type { FindLessonsQueryDto } from './dto/find-lessons-query.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AccessService } from '../common/services/access.service';
+import { withLessonFileUrl } from '../lesson-resources/lesson-files';
 import type { CurrentUser } from '../auth/interfaces/current-user.interface';
 
 interface CreateLessonData {
@@ -103,7 +104,7 @@ export class LessonsService {
     }
 
     const { resources, ...detail } = lesson;
-    return { ...detail, file: resources[0] ?? null };
+    return { ...detail, file: resources[0] ? withLessonFileUrl(resources[0]) : null };
   }
 
   // Create a lesson

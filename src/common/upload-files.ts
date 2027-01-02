@@ -4,8 +4,7 @@ import {
   UnsupportedMediaTypeException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { mkdir, open, unlink } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import type { TigrisStorage } from './tigris-storage';
 import type { Request } from 'express';
 import type { LessonResourceType } from '../generated/client';
 
@@ -78,6 +77,9 @@ const formats: Record<string, Format> = {
   },
   'application/zip': { type: 'OTHER', ext: 'zip', matches: zip },
 };
+const imageFormats = Object.entries(formats).filter(
+  ([, format]) => format.type === 'IMAGE',
+);
 
 export function validFileName(file: string) {
   return (
@@ -88,47 +90,78 @@ export function validFileName(file: string) {
 
 export async function writeUpload(
   request: Request,
-  dir: string,
+  storage: Pick<TigrisStorage, 'put'>,
+  prefix: string,
   mode: 'image' | 'video' | 'main' | 'resource' = 'resource',
 ) {
-  const mime = request.headers['content-type'] ?? '';
-  const format = Object.hasOwn(formats, mime) ? formats[mime] : undefined;
+  const mime =
+    request.headers['content-type']?.split(';', 1)[0].trim().toLowerCase() ??
+    '';
+  const declared = Object.hasOwn(formats, mime) ? formats[mime] : undefined;
+  const candidates: [string, Format][] =
+    mode === 'image' ? imageFormats : declared ? [[mime, declared]] : [];
+  const type = candidates[0]?.[1].type;
   if (
-    !format ||
-    (mode === 'image' && format.type !== 'IMAGE') ||
-    (mode === 'video' && format.type !== 'VIDEO') ||
-    (mode === 'main' && format.type === 'OTHER')
-  )
-    throw new UnsupportedMediaTypeException();
+    !type ||
+    (mode === 'image' &&
+      !mime.startsWith('image/') &&
+      mime !== 'application/octet-stream') ||
+    (mode === 'video' && type !== 'VIDEO') ||
+    (mode === 'main' && type === 'OTHER')
+  ) {
+    throw new UnsupportedMediaTypeException(
+      mode === 'image'
+        ? 'Envía una imagen JPG, PNG, WebP o GIF'
+        : 'Formato de archivo no admitido',
+    );
+  }
   const length = Number(request.headers['content-length']);
   if (!Number.isSafeInteger(length) || length < 12)
     throw new BadRequestException();
-  const limit =
-    format.type === 'VIDEO' ? 500 : format.type === 'IMAGE' ? 10 : 50;
+  const limit = type === 'VIDEO' ? 500 : type === 'IMAGE' ? 10 : 50;
   if (length > limit * 1024 * 1024) throw new PayloadTooLargeException();
-  const name = randomUUID() + '.' + format.ext;
-  await mkdir(dir, { recursive: true });
-  const path = resolve(dir, name);
-  const file = await open(path, 'wx', 0o600);
+
+  const body = validateUpload(request, length);
   try {
-    let received = 0;
-    const header = Buffer.alloc(12);
-    for await (const chunk of request as AsyncIterable<Buffer>) {
-      if (received < header.length) {
-        chunk.copy(header, received);
-        if (received + chunk.length >= header.length && !format.matches(header))
-          throw new UnsupportedMediaTypeException();
-      }
-      received += chunk.length;
-      if (received > length) throw new PayloadTooLargeException();
-      await file.writeFile(chunk);
+    const header = await body.next();
+    if (header.done) throw new BadRequestException();
+    const match = candidates.find(([, format]) => format.matches(header.value));
+    if (!match) {
+      throw new UnsupportedMediaTypeException(
+        mode === 'image'
+          ? 'El archivo recibido debe contener una imagen JPG, PNG, WebP o GIF válida'
+          : 'El contenido no coincide con el formato indicado',
+      );
     }
-    if (received !== length) throw new BadRequestException();
-    await file.close();
-    return { name, type: format.type };
-  } catch (error) {
-    await file.close();
-    await unlink(path);
-    throw error;
+    const [contentType, format] = match;
+    const name = randomUUID() + '.' + format.ext;
+    const key = `${prefix}/${name}`;
+    await storage.put(key, includeHeader(header.value, body), contentType);
+    return { name, key, type };
+  } finally {
+    await body.return(undefined);
   }
+}
+
+async function* includeHeader(header: Buffer, body: AsyncIterable<Buffer>) {
+  yield header;
+  yield* body;
+}
+
+async function* validateUpload(request: Request, length: number) {
+  let received = 0;
+  const header = Buffer.alloc(12);
+  const chunks = request.iterator({
+    destroyOnReturn: false,
+  }) as AsyncIterable<Buffer>;
+  for await (const chunk of chunks) {
+    const headerBytes =
+      received < header.length ? chunk.copy(header, received) : 0;
+    received += chunk.length;
+    if (received > length) throw new PayloadTooLargeException();
+    if (received < header.length) continue;
+    if (headerBytes) yield header;
+    if (headerBytes < chunk.length) yield chunk.subarray(headerBytes);
+  }
+  if (received !== length) throw new BadRequestException();
 }

@@ -7,7 +7,7 @@ import {
 import {
   avatarFile,
   reviewAvatarUrl,
-  avatarDirectory,
+  avatarPrefix,
 } from '../users/avatar-files';
 import { AuditService } from '../audit/audit.service';
 import type { CurrentUser } from '../auth/interfaces/current-user.interface';
@@ -77,7 +77,7 @@ export class ReviewsService {
     });
     const file = avatarFile(review?.user.image ?? null);
     if (!review || !file) throw new NotFoundException('Foto no disponible');
-    return { file, root: avatarDirectory(review.userId) };
+    return `${avatarPrefix(review.userId)}/${file}`;
   }
 
   private async completedCourse(

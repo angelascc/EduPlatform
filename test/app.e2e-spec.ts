@@ -3,6 +3,7 @@ import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
+import { TigrisStorage } from '../src/common/tigris-storage';
 import type { PrismaService } from '../src/prisma/prisma.service';
 
 const password = 'temporary-e2e-password';
@@ -57,7 +58,10 @@ describe('EduPlatform API (e2e)', () => {
 
     const module = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(TigrisStorage)
+      .useValue({})
+      .compile();
     app = module.createNestApplication({ bodyParser: false });
     app.setGlobalPrefix('api');
     app.useGlobalPipes(
